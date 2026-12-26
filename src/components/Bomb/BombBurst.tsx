@@ -1,57 +1,63 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cx } from "../../lib/cx";
-import { blast, WAVE_SPEED } from "./blast";
+import { blast } from "./blast";
+import { explode } from "./explosion";
 import styles from "./Bomb.module.css";
 
-// The prop lives in the lower right. Fan the plume into the visible part of the page.
-function particleFlight(angle: number, reach: number, size: number, delay: number): CSSProperties {
-  const radians = angle * Math.PI / 180;
-  return {
-    "--travel-x": `${Math.cos(radians) * reach}vmin`,
-    "--travel-y": `${Math.sin(radians) * reach}vmin`,
-    "--size": `${size}vmin`,
-    "--delay": `${delay}ms`,
-    "--tilt": `${angle}deg`,
-  } as CSSProperties;
-}
+const between = (low: number, high: number) => low + Math.random() * (high - low);
 
-/** How far the ring travels, and for how long, so it passes things as they are thrown. */
-function wave(): CSSProperties {
-  const reach = Math.hypot(window.innerWidth, window.innerHeight);
-  return { "--reach": `${reach * 2}px`, "--wave-time": `${reach / WAVE_SPEED}s` } as CSSProperties;
+/** Jagged cracks running out from the bomb, some of them splitting on the way. */
+function cracks(x: number, y: number) {
+  const reach = Math.min(1150, Math.hypot(window.innerWidth, window.innerHeight) * 0.72);
+  const run = (fromX: number, fromY: number, heading: number, length: number, splits: boolean): string[] => {
+    let path = `M${fromX} ${fromY}`;
+    const branches: string[] = [];
+    for (let gone = 0; gone < length; ) {
+      const step = between(45, 130);
+      const turn = heading + between(-0.36, 0.36);
+      gone += step;
+      fromX += Math.cos(turn) * step;
+      fromY += Math.sin(turn) * step;
+      path += `L${fromX.toFixed(1)} ${fromY.toFixed(1)}`;
+      if (splits && Math.random() < 0.3) branches.push(...run(fromX, fromY, heading + between(0.5, 1) * (Math.random() < 0.5 ? -1 : 1), (length - gone) * 0.5, false));
+    }
+    return [path, ...branches];
+  };
+  return Array.from({ length: 7 }, (_, i) => run(x, y, Math.PI * (0.95 + i * 0.105) + between(-0.12, 0.12), reach * between(0.45, 1), true)).flat();
 }
 
 export function BombBurst({ onDone }: { onDone: () => void }) {
   const origin = useRef<HTMLDivElement>(null);
   const debris = useRef<HTMLDivElement>(null);
-  const [swept, setSwept] = useState(false);
+  const sparks = useRef<HTMLCanvasElement>(null);
+  const [damage, setDamage] = useState<string[]>([]);
+  const [mending, setMending] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const flash = window.setTimeout(onDone, 900);
       return () => window.clearTimeout(flash);
     }
-    const { left, top } = origin.current!.getBoundingClientRect();
+    const { left: x, top: y } = origin.current!.getBoundingClientRect();
     const page = document.getElementById("pageWrapper")!;
-    return blast(page, debris.current!, { x: left, y: top }, () => setSwept(true), onDone);
+    const stopSparks = explode(sparks.current!, { x, y });
+    const restore = blast(page, debris.current!, { x, y }, () => setMending(true), onDone);
+    setDamage(cracks(x, y));
+    return () => {
+      stopSparks();
+      restore();
+    };
   }, [onDone]);
 
   return (
-    <div className={styles.blast} aria-hidden="true">
-      <div className={cx(styles.scorch, swept && styles.swept)} />
+    <div className={cx(styles.blast, mending && styles.mending)} aria-hidden="true" data-burst>
+      <svg className={styles.cracks}>
+        {damage.map((path, i) => <path key={i} d={path} pathLength={1} />)}
+      </svg>
+      <div className={styles.scorch} />
       <div ref={debris} />
-      <div ref={origin} className={styles.origin}>
-        <i className={styles.shockwave} style={wave()} />
-        {Array.from({ length: 12 }, (_, i) => (
-          <i key={i} className={styles.puff}
-            style={particleFlight(174 + i * 11, 12 + (i * 7) % 18, 12 + (i * 3) % 8, 35 + (i % 3) * 30)} />
-        ))}
-        {Array.from({ length: 26 }, (_, i) => (
-          <i key={i} className={styles.emberTrail}
-            style={particleFlight(169 + i * 4.5, 28 + (i * 17) % 48, 0.65 + (i % 3) * 0.24, (i % 4) * 24)} />
-        ))}
-        <i className={styles.fireball} />
-      </div>
+      <canvas ref={sparks} className={styles.sparks} />
+      <div ref={origin} className={styles.origin}><i className={styles.fireball} /></div>
     </div>
   );
 }

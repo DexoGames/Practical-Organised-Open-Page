@@ -1,0 +1,43 @@
+.badge {
+    display: flex;
+    align-items: center;
+    gap: clamp(7px, 1.4cqw, 12px);
+    padding: clamp(3px, 1cqh, 6px) clamp(7px, 1.6cqw, 14px);
+    border: 2px solid var(--player);
+    background: #171717;
+    color: var(--player);
+    font-size: clamp(10px, 1.6cqw, 13px);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.badge b {
+    font-family: var(--font-app-display);
+    font-size: clamp(15px, 3cqw, 24px);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--app-bone);
+}
+
+.active,
+.active b {
+    background: var(--player);
+    color: #0d0d0d;
+}
+
+.won {
+    border-color: #e8b923;
+    box-shadow: 0 0 0 2px #e8b923;
+}
+
+.again {
+    --player: var(--app-bone);
+}
+
+.again:hover {
+    background: var(--app-bone);
+    color: #171717;
+}

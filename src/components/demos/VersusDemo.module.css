@@ -1,193 +1,40 @@
 .demo.demo {
+    --tabs: clamp(30px, 6.6cqh, 44px);
+    display: grid;
+    grid-template: var(--tabs) minmax(0, 1fr) / minmax(0, 1fr);
     background: #171717;
 }
 
-.table {
-    display: flex;
-    justify-content: center;
-    gap: clamp(4px, 1.6cqw, 18px);
-    height: 100%;
-    padding: clamp(8px, 2.6cqh, 20px) 10px;
+.games {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
 }
 
-.board {
-    flex: 0 1 auto;
+.games button {
     min-width: 0;
-    height: 100%;
-    aspect-ratio: 1;
-}
-
-/* score badges sit at each player's home corner */
-.side {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    justify-content: space-between;
-    padding-block: clamp(4px, 2.4cqh, 18px);
-}
-
-.side:first-child { align-items: flex-end; }
-
-.badge,
-.again {
-    display: flex;
-    align-items: center;
-    gap: clamp(7px, 1.4cqw, 12px);
-    padding: clamp(3px, 1cqh, 6px) clamp(7px, 1.6cqw, 14px);
-    border: 2px solid var(--player);
-    background: #171717;
-    color: var(--player);
-    font-size: clamp(9px, 1.5cqw, 12px);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    white-space: nowrap;
-}
-
-.badge b {
-    font-family: var(--font-app-display);
-    font-size: clamp(15px, 3cqw, 24px);
-    font-weight: 400;
-    line-height: 1.1;
+    border: 0;
+    border-bottom: 3px solid var(--accent);
+    background: #0d0d0d;
     color: var(--app-bone);
-}
-
-.active,
-.active b {
-    background: var(--player);
-    color: #0d0d0d;
-}
-
-.won {
-    border-color: #e8b923;
-    box-shadow: 0 0 0 2px #e8b923;
-}
-
-.again {
-    --player: var(--app-bone);
-}
-
-.again:hover {
-    background: var(--app-bone);
-    color: #171717;
-}
-
-.lattice { stroke: rgba(236, 230, 219, 0.07); }
-.dot { fill: var(--app-dim); }
-
-.chain,
-.recent {
-    fill: none;
-    stroke-width: 4;
-    stroke-linecap: square;
-    opacity: 0.5;
-}
-
-/* each player's latest turn */
-.recent {
-    stroke-width: 9;
-    opacity: 1;
-}
-
-.ring {
-    fill: none;
-    stroke: var(--app-bone);
-    stroke-width: 2;
-    animation: pulse 1.6s ease-in-out infinite;
-}
-
-.head {
-    stroke: #0d0d0d;
-    stroke-width: 2;
-}
-
-@keyframes pulse {
-    50% { opacity: 0.35; }
-}
-
-.region {
-    opacity: 0.3;
-}
-
-.fresh {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: sweep 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-}
-
-@keyframes sweep {
-    0% { opacity: 0; transform: scale(0.2); }
-    55% { opacity: 0.75; transform: scale(1.06); }
-}
-
-.pop {
     font-family: var(--font-app-display);
-    font-size: 26px;
-    text-anchor: middle;
-    pointer-events: none;
-    opacity: 0;
-    animation: pop 1.4s cubic-bezier(0.2, 1, 0.3, 1);
+    font-size: clamp(12px, 2.3cqw, 17px);
+    text-transform: uppercase;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
-@keyframes pop {
-    15%, 60% { opacity: 1; transform: none; }
-    100% { opacity: 0; transform: translateY(-18px); }
+.games button:not([aria-pressed="true"]):hover {
+    background: #202020;
 }
 
-.target {
-    cursor: pointer;
-    outline: none;
+.games [aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
 }
 
-.target line {
-    stroke-width: 2;
-    stroke-dasharray: 4 5;
-    opacity: 0.4;
+.games button:focus-visible {
+    outline-offset: -4px;
 }
 
-.target rect {
-    fill: rgba(236, 230, 219, 0.02);
-    stroke-width: 2.5;
-    stroke-dasharray: 5 4;
-    animation: pulse 1.2s ease-in-out infinite;
-}
-
-.target .press {
-    fill: transparent;
-    stroke: none;
-    animation: none;
-}
-
-.target:is(:hover, :focus-visible) rect:not(.press) {
-    fill: rgba(236, 230, 219, 0.2);
-    animation: none;
-}
-
-.target:focus-visible rect:not(.press) {
-    stroke: var(--app-bone);
-    stroke-dasharray: none;
-}
-
-/* Taller than it is wide: the badges go above and below the board instead. */
-@container (max-aspect-ratio: 14/10) {
-    .table {
-        display: grid;
-        grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-        justify-items: center;
-        gap: 6px;
-    }
-
-    .board {
-        max-width: 100%;
-    }
-
-    .side {
-        width: min(100%, 100cqh - 90px);
-        flex-direction: row;
-        padding: 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ring, .target rect, .fresh { animation: none; }
+.game {
+    min-height: 0;
 }

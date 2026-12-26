@@ -47,6 +47,12 @@ export function FeaturedSlider() {
   const show = (next: number) =>
     setSlide((slide) => ({ index: (next + count) % count, previous: slide.index }));
 
+  /** Once someone picks a slide themselves, it stops moving on by itself. */
+  function choose(next: number) {
+    setAutoplay(false);
+    show(next);
+  }
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setAutoplay(false);
@@ -55,7 +61,15 @@ export function FeaturedSlider() {
 
   useEffect(() => {
     if (!rotating) return;
-    const timer = window.setTimeout(() => show(index + 1), slideDuration);
+    let timer = 0;
+    const wait = () => {
+      timer = window.setTimeout(() => {
+        // Not while the bomb has this slide in pieces
+        if (document.querySelector("[data-burst]")) wait();
+        else show(index + 1);
+      }, slideDuration);
+    };
+    wait();
     return () => window.clearTimeout(timer);
   }, [index, rotating]);
 
@@ -68,7 +82,7 @@ export function FeaturedSlider() {
     if (!swipeStart.current) return;
     const x = event.changedTouches[0].clientX - swipeStart.current.x;
     const y = event.changedTouches[0].clientY - swipeStart.current.y;
-    if (Math.abs(x) > swipeDistance && Math.abs(x) > Math.abs(y) * 1.5) show(index - Math.sign(x));
+    if (Math.abs(x) > swipeDistance && Math.abs(x) > Math.abs(y) * 1.5) choose(index - Math.sign(x));
   }
 
   return (
@@ -80,7 +94,7 @@ export function FeaturedSlider() {
       aria-roledescription="carousel"
     >
       <SectionBand id="featured">
-        <ColourChips cards={cards} current={index} onSelect={show} />
+        <ColourChips cards={cards} current={index} onSelect={choose} />
       </SectionBand>
 
       <div
@@ -114,7 +128,7 @@ export function FeaturedSlider() {
               aria-hidden={offset !== 0}
               {...(offset !== 0 ? { inert: "" } : {})}
             >
-              <ProjectMedia card={card} priority={position === 0} />
+              <ProjectMedia card={card} className={styles.media} priority={position === 0} />
               <ProjectInfo
                 card={card}
                 className={styles.info}
@@ -126,26 +140,17 @@ export function FeaturedSlider() {
       </div>
 
       <div className={styles.controls}>
+        <div className={styles.btns}>
+          <button type="button" className="wonk" aria-controls="featured-slides" aria-label="Previous featured project" onClick={() => choose(index - 1)}>
+            <i className="fas fa-arrow-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" className="wonk" aria-controls="featured-slides" aria-label="Next featured project" onClick={() => choose(index + 1)}>
+            <i className="fas fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
         <span className={styles.counter} aria-label={`Slide ${index + 1} of ${count}`}>
           {pad(index + 1)} <span className={styles.slash}>/</span> {pad(count)}
         </span>
-        <div className={styles.btns}>
-          <button type="button" className="wonk" aria-controls="featured-slides" aria-label="Previous featured project" onClick={() => show(index - 1)}>
-            <i className="fas fa-arrow-left" aria-hidden="true"></i>
-          </button>
-          <button type="button" className="wonk" aria-controls="featured-slides" aria-label="Next featured project" onClick={() => show(index + 1)}>
-            <i className="fas fa-arrow-right" aria-hidden="true"></i>
-          </button>
-          <button
-            type="button"
-            className="wonk"
-            aria-controls="featured-slides"
-            aria-label={autoplay ? "Pause carousel" : "Play carousel"}
-            onClick={() => setAutoplay((playing) => !playing)}
-          >
-            <i className={autoplay ? "fas fa-pause" : "fas fa-play"} aria-hidden="true"></i>
-          </button>
-        </div>
       </div>
     </section>
   );

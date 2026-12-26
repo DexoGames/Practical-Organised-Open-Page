@@ -16,14 +16,20 @@
     height: calc(var(--floor) - var(--stuck));
     background: var(--project-bg);
     color: var(--project-ink);
+    clip-path: polygon(0 calc(var(--name) * var(--left)), 100% calc(var(--name) * var(--right)), 100% 100%, 0 100%);
 }
 
 /* The right-hand sheet of a pair has its top left corner cut out, so the
-   left-hand one's name still shows. */
+   left-hand one's name still shows. Its top edge carries on the same slope. */
 .second {
+    --cut: calc(50% + var(--split) * 1vw);
     clip-path: polygon(
-        calc(50% + 3px) 0, 100% 0, 100% 100%, 0 100%,
-        0 calc(var(--name) + 3px), calc(50% - 3px) var(--name)
+        calc(var(--cut) + var(--name) * var(--top)) calc(var(--name) * (var(--left) + var(--right)) / 2 - 1px),
+        100% calc(var(--name) * var(--right) - 1px),
+        100% 100%,
+        0 100%,
+        0 calc(var(--name) * (1 + var(--underLeft))),
+        calc(var(--cut) + var(--name) * var(--bottom)) calc(var(--name) * (1 + var(--underSplit)))
     );
 }
 
@@ -46,7 +52,8 @@
 }
 
 .second .title button {
-    margin-left: 50%;
+    width: calc(50% - var(--split) * 1vw);
+    margin-left: calc(50% + var(--split) * 1vw);
     padding-left: clamp(12px, 2.4vw, 34px);
 }
 
@@ -57,7 +64,7 @@
 .media {
     --wx: 6px;
     --wy: 7px;
-    margin: 6px 0 clamp(20px, 4.4svh, 40px) var(--gutter);
+    margin: 14px 0 clamp(20px, 4.4svh, 40px) var(--gutter);
 }
 
 .info {
@@ -79,7 +86,7 @@
     }
 
     .media {
-        margin: 6px var(--gutter) 0;
+        margin: 8px var(--gutter) 0;
     }
 
     .info {
@@ -95,11 +102,13 @@
         min-height: calc(var(--name) + var(--body));
     }
 
+    .sheet,
     .second {
         clip-path: none;
     }
 
     .second .title button {
+        width: 50%;
         margin-left: 0;
         padding-left: var(--gutter);
     }

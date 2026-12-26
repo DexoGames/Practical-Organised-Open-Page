@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cx } from "../../lib/cx";
 import { BombArt } from "./BombArt";
 import { BombBurst } from "./BombBurst";
@@ -6,7 +6,8 @@ import styles from "./Bomb.module.css";
 
 const START_TIME = 60;
 const SHAKES_FROM = 5;
-type Phase = "armed" | "defused" | "bursting" | "spent";
+const SWELL_TIME = 700;
+type Phase = "armed" | "defused" | "swelling" | "bursting" | "spent";
 
 function countdownEnd() {
   const now = Date.now();
@@ -36,12 +37,13 @@ function clearCountdown() {
 export function Bomb() {
   const [seconds, setSeconds] = useState(START_TIME);
   const [phase, setPhase] = useState<Phase>("armed");
+  const bomb = useRef<HTMLDivElement>(null);
   const critical = phase === "armed" && seconds <= 10;
   const shake = critical ? Math.max(0, SHAKES_FROM + 1 - seconds) : 0;
   const finish = useCallback(() => setPhase("spent"), []);
 
   useEffect(() => {
-    if (phase === "spent" || phase === "bursting") return;
+    if (phase === "spent" || phase === "bursting" || phase === "swelling") return;
     if (phase === "defused") {
       const rearm = window.setTimeout(() => setPhase("armed"), 1000);
       return () => window.clearTimeout(rearm);
@@ -53,7 +55,7 @@ export function Bomb() {
       setSeconds(remaining);
       if (remaining === 0) {
         clearCountdown();
-        setPhase("bursting");
+        setPhase(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "bursting" : "swelling");
       }
     };
     tick();
@@ -73,6 +75,27 @@ export function Bomb() {
     };
   }, [shake]);
 
+  // It swells up and drags the whole page towards it, then goes off
+  useEffect(() => {
+    if (phase !== "swelling") return;
+    const page = document.getElementById("pageWrapper")!;
+    const { left, top, width, height } = bomb.current!.getBoundingClientRect();
+    const pull = page.animate(
+      [
+        { transform: "none", easing: "cubic-bezier(0.5, 0, 0.9, 0.4)" },
+        { transform: "scale(0.955) skewX(1.2deg)" },
+      ],
+      { duration: SWELL_TIME, fill: "forwards" },
+    );
+    page.style.transformOrigin = `${left + width / 2}px ${top + height / 2 + window.scrollY}px`;
+    const burst = window.setTimeout(() => setPhase("bursting"), SWELL_TIME);
+    return () => {
+      window.clearTimeout(burst);
+      pull.cancel();
+      page.style.transformOrigin = "";
+    };
+  }, [phase]);
+
   function defuse() {
     if (phase !== "armed") return;
     clearCountdown();
@@ -85,7 +108,7 @@ export function Bomb() {
 
   const defused = phase === "defused";
   return (
-    <div className={cx(styles.root, critical && styles.critical, defused && styles.defused)}>
+    <div ref={bomb} data-bomb className={cx(styles.root, critical && styles.critical, phase === "swelling" && styles.swelling, defused && styles.defused)}>
       <BombArt seconds={seconds} fuseRemaining={seconds / START_TIME} defused={defused} />
       <span className="sr-only" role="timer">{seconds} seconds left</span>
       <button type="button" className={styles.defuseBtn} onClick={defuse} aria-disabled={defused}>

@@ -2,6 +2,28 @@ import type { Project } from "../types/content";
 
 export const PROJECTS_DATA: Project[] = [
   {
+    id: "project4",
+    title: "Versus",
+    subtext: "Browser Strategy Games",
+    description:
+      "Play three strategy games in your browser.",
+    image: "/images/projects/versus-cover.webp",
+    screenshot: {
+      alt: "A three-player game of Gridlock on Versus, with teal, purple and pink lines claiming areas of a dotted grid.",
+      background: "#171717",
+    },
+    colours: { background: "#191719", ink: "#ece6db", accent: "#ff4f7f", accentInk: "#2a0410" },
+    demo: "versus",
+    tags: ["Website", "UI/UX Design"],
+    featured: true,
+    featuredOrder: 4,
+    inDevelopment: true,
+    links: {
+      play: "https://vs.dexo.games",
+      github: "https://github.com/DexoGames/Versus",
+    },
+  },
+  {
     id: "sr-code",
     title: "SR Code",
     subtext: "Visual code generator and reader",
@@ -20,6 +42,26 @@ export const PROJECTS_DATA: Project[] = [
     links: { demo: "https://sr.dexo.games" },
   },
   {
+    id: "dynastey",
+    title: "Dynastey",
+    subtext: "Royal Drama Sim",
+    description:
+      "A royal family tree that grows, schemes and murders itself while you watch. Bet on who takes the crown, or send a raven with a letter, true or not, and see what they do with it.",
+    image: "/images/projects/dynastey-cover.webp",
+    screenshot: {
+      alt: "Dynastey’s family tree of illustrated nobles, with hearts drifting between Queen Zita and Duke Rhys, beside a map of the realm split between rival houses.",
+      background: "#0d0d0d",
+    },
+    colours: { background: "#3a59a8", ink: "#fff", accent: "#f4c531", accentInk: "#2a1e02" },
+    tags: ["Simulation", "Web Game"],
+    featured: true,
+    featuredOrder: 5,
+    inDevelopment: false,
+    links: {
+      play: "https://dynastey.dexo.games",
+    },
+  },
+  {
     id: "marsupial",
     title: "Marsupial Studio",
     subtext: "Film simulation for RAW photos",
@@ -33,31 +75,29 @@ export const PROJECTS_DATA: Project[] = [
     colours: { background: "#1e2c17", ink: "#eef0e2", accent: "#e6ab42", accentInk: "#1d1402" },
     demo: "marsupial",
     tags: ["Swift", "Core Image", "Colour Science", "Mac App"],
-    featured: true,
-    featuredOrder: 3,
+    featured: false,
     inDevelopment: true,
     links: {},
   },
   {
-    id: "project1",
-    title: "Damaskus",
-    subtext: "Game Jam Project",
+    id: "project2",
+    title: "Apexle",
+    subtext: "Daily F1 Game",
     description:
-      "My team and I made this mask-swapping puzzle game for Global Game Jam 2026. It won the Southampton Players’ Choice Award.",
-    image: "/images/projects/damaskus-cover.webp",
-    imageFocus: "bottom",
-    colours: { background: "#f2bd62", ink: "#2a1605", accent: "#0f6f8c", accentInk: "#fff" },
-    tags: ["Godot", "Puzzle Design", "Game Jam", "Git"],
-    featured: true,
-    featuredOrder: 1,
-    inDevelopment: false,
-    badge: {
-      text: "Game Jam Winner",
-      icon: "fa-trophy",
+      "Guess the Formula 1 corner using real telemetry, including speed, throttle and braking. Play the daily puzzle or try practice mode.",
+    image: "/images/projects/apexle-cover.webp",
+    screenshot: {
+      alt: "Apexle puzzle showing Formula 1 speed, throttle and brake telemetry beside the corner map.",
+      background: "#0d0d0d",
     },
+    colours: { background: "#ff5a36", ink: "#240a03", accent: "#240a03", accentInk: "#ffd9cf" },
+    demo: "apexle",
+    tags: ["Data Visualisation", "FastF1", "Web Game"],
+    featured: false,
+    inDevelopment: false,
     links: {
-      play: "https://damaskus.indigo.spot",
-      github: "https://github.com/Lem0naise/damaskus",
+      play: "https://apexle.dexo.games",
+      github: "https://github.com/DexoGames/Apexle",
     },
   },
   {
@@ -76,69 +116,5 @@ export const PROJECTS_DATA: Project[] = [
     tags: ["React", "TypeScript", "Data Processing"],
     featured: false,
     links: { play: "https://lyrik.dexo.games" },
-  },
-  {
-    id: "project2",
-    title: "Apexle",
-    subtext: "Daily F1 Game",
-    description:
-      "Guess the Formula 1 corner using real telemetry, including speed, throttle and braking. Play the daily puzzle or try practice mode.",
-    image: "/images/projects/apexle-cover.webp",
-    screenshot: {
-      alt: "Apexle puzzle showing Formula 1 speed, throttle and brake telemetry beside the corner map.",
-      background: "#0d0d0d",
-    },
-    colours: { background: "#ff5a36", ink: "#240a03", accent: "#240a03", accentInk: "#ffd9cf" },
-    demo: "apexle",
-    tags: ["Data Visualisation", "FastF1", "Web Game"],
-    featured: true,
-    featuredOrder: 6,
-    inDevelopment: false,
-    links: {
-      play: "https://apexle.dexo.games",
-      github: "https://github.com/DexoGames/Apexle",
-    },
-  },
-  {
-    id: "dynastey",
-    title: "Dynastey",
-    subtext: "Royal Drama Sim",
-    description:
-      "A royal family tree that grows, schemes and murders itself while you watch. Bet on who takes the crown, or send a raven with a letter, true or not, and see what they do with it.",
-    image: "/images/projects/dynastey-cover.webp",
-    screenshot: {
-      alt: "Dynastey’s family tree of illustrated nobles, with hearts drifting between Queen Zita and Duke Rhys, beside a map of the realm split between rival houses.",
-      background: "#0d0d0d",
-    },
-    colours: { background: "#3a59a8", ink: "#fff", accent: "#f4c531", accentInk: "#2a1e02" },
-    tags: ["Simulation", "Web Game"],
-    featured: false,
-    featuredOrder: 7,
-    inDevelopment: false,
-    links: {
-      play: "https://dynastey.dexo.games",
-    },
-  },
-  {
-    id: "project4",
-    title: "Versus",
-    subtext: "Browser Strategy Games",
-    description:
-      "Play three strategy games in your browser.",
-    image: "/images/projects/versus-cover.webp",
-    screenshot: {
-      alt: "A three-player game of Gridlock on Versus, with teal, purple and pink lines claiming areas of a dotted grid.",
-      background: "#171717",
-    },
-    colours: { background: "#191719", ink: "#ece6db", accent: "#ff4f7f", accentInk: "#2a0410" },
-    demo: "versus",
-    tags: ["Website", "UI/UX Design"],
-    featured: true,
-    featuredOrder: 8,
-    inDevelopment: true,
-    links: {
-      play: "https://vs.dexo.games",
-      github: "https://github.com/DexoGames/Versus",
-    },
   },
 ];

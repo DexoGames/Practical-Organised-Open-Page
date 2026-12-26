@@ -8,6 +8,24 @@ import { ProjectMedia } from "../ProjectMedia/ProjectMedia";
 import { SectionBand, sectionColours } from "../SectionBand/SectionBand";
 import styles from "./ProjectStack.module.css";
 
+/**
+ * How each row's sheets are cut, so no two rows look alike. `split` moves the
+ * cut between the two names (vw), `top` and `bottom` lean it, and the rest
+ * tilt the edges above and below. All but `split` are shares of a name's height.
+ */
+const CUTS = [
+  { split: 0.8, top: 0.24, bottom: -0.12, left: 0, right: 0, underLeft: 0.13, underSplit: 0.08 },
+  { split: -1.4, top: -0.2, bottom: 0.1, left: 0.08, right: 0, underLeft: 0.09, underSplit: 0.15 },
+  { split: 2, top: 0.08, bottom: -0.34, left: 0.01, right: 0.08, underLeft: 0.14, underSplit: 0.09 },
+  { split: 2.2, top: 0.1, bottom: -0.03, left: 0, right: 0, underLeft: 0.09, underSplit: 0.13 },
+  { split: -2.6, top: -0.2, bottom: 0.13, left: 0.02, right: 0.09, underLeft: 0.14, underSplit: 0.1 },
+  { split: 0, top: 0, bottom: 0, left: 0.08, right: 0.01, underLeft: 0.1, underSplit: 0.1 },
+];
+const FIRST_CUT: Partial<Record<SectionId, number>> = { projects: 0, games: 3 };
+
+const cutVars = (cut: (typeof CUTS)[number]) =>
+  Object.fromEntries(Object.entries(cut).map(([name, value]) => [`--${name}`, value]));
+
 interface ProjectStackProps {
   id: SectionId;
   cards: CardModel[];
@@ -15,7 +33,7 @@ interface ProjectStackProps {
 
 /**
  * Projects as sheets that pile up under the top bar, leaving their names
- * showing. Names pair up two to a row, so seven projects only take four rows.
+ * showing. Names pair up two to a row, so six projects only take three rows.
  */
 export function ProjectStack({ id, cards }: ProjectStackProps) {
   const stack = useRef<HTMLDivElement>(null);
@@ -57,7 +75,7 @@ export function ProjectStack({ id, cards }: ProjectStackProps) {
           <article
             key={card.id}
             className={cx(styles.sheet, i % 2 === 1 && styles.second)}
-            style={{ ...colourVars(card), "--row": Math.floor(i / 2) } as CSSProperties}
+            style={{ ...colourVars(card), ...cutVars(CUTS[(FIRST_CUT[id] ?? 0) + Math.floor(i / 2)]), "--row": Math.floor(i / 2) } as CSSProperties}
             onFocus={(event) => uncover(event, i)}
           >
             <h3 className={styles.title}>

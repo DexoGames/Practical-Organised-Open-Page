@@ -1,0 +1,296 @@
+.page {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    overflow-x: clip;
+    background: var(--cream);
+    color: var(--ink);
+}
+
+.words {
+    position: relative;
+    z-index: 1;
+    padding: clamp(28px, 5svh, 56px) clamp(24px, 3.4vw, 56px) 72px var(--gutter);
+}
+
+.words h1 {
+    margin-left: -0.03em;
+    font-size: clamp(3.4rem, 7vw, 7rem);
+    line-height: 0.9;
+}
+
+.words h2 {
+    margin: 26px 0 4px;
+    font-size: clamp(1.5rem, 2vw, 2rem);
+}
+
+.words p {
+    max-width: 54ch;
+    margin-bottom: 7px;
+    font-size: 1.06rem;
+    text-wrap: pretty;
+    line-height: 1.7; /* leaves a lane under each line for the wire */
+}
+
+.words .role {
+    margin-top: 12px;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+}
+
+.contact a {
+    color: inherit;
+    font-weight: 700;
+}
+
+.claim,
+.wire {
+    --stripe: linear-gradient(var(--edge) 1px, var(--project-bg) 1px 3px, var(--edge) 3px);
+}
+
+/* Underlined in the colour of its box, and filled in with it when picked */
+.words .claim {
+    display: inline;
+    padding: 1px 1px 1px 5px;
+    margin-left: -5px;
+    border: 0;
+    background: var(--stripe) 5px calc(100% - 1px) / calc(100% - 6px) 4px no-repeat;
+    font-weight: 800;
+    text-align: left;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .claim:hover { background-color: color-mix(in srgb, var(--project-bg) 28%, transparent); }
+}
+
+.words .claim[aria-pressed="true"] {
+    background: var(--project-bg);
+    box-shadow: 0 4px var(--project-bg), 0 0 0 1px var(--edge), 0 4px 0 1px var(--edge);
+    color: var(--project-ink);
+}
+
+.words .lit:not([aria-pressed="true"]) {
+    background-color: var(--yellow);
+}
+
+.words .lit[aria-pressed="true"] {
+    outline: 3px solid var(--yellow);
+}
+
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 6px;
+    margin: 6px 0 12px;
+    list-style: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.skills li {
+    padding: 4px 9px;
+    background: var(--cream-soft);
+}
+
+.skills li:has(button) {
+    padding: 0;
+}
+
+.skills button {
+    padding: 4px 9px;
+    border: 0;
+    background: none;
+    box-shadow: inset 0 -2px color-mix(in srgb, var(--ink) 45%, transparent);
+    cursor: pointer;
+}
+
+.skills button:hover,
+.skills button[aria-pressed="true"] {
+    background: var(--yellow);
+}
+
+/* From the foot of what was picked across to its proof, clear of the other underlines */
+.wire {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--stripe);
+    pointer-events: none;
+}
+
+.side {
+    position: sticky;
+    z-index: 1;
+    top: var(--bar);
+    align-self: start;
+    height: calc(100svh - var(--bar));
+}
+
+.stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(14px, 2.6svh, 24px);
+    height: 100%;
+    padding: clamp(20px, 4svh, 40px) var(--gutter) clamp(20px, 4svh, 40px) clamp(24px, 3.2vw, 52px);
+    overflow: auto;
+    background: var(--project-bg);
+    color: var(--project-ink);
+    animation: arrive 0.3s ease;
+}
+
+@keyframes arrive {
+    from { opacity: 0; }
+}
+
+.stage h2 {
+    font-size: clamp(2rem, 4vw, 4rem);
+}
+
+.stage > p {
+    max-width: 58ch;
+}
+
+.media {
+    --wx: 6px;
+    --wy: 7px;
+    flex: 0 1 500px;
+    min-height: 280px;
+}
+
+.marks {
+    display: grid;
+    gap: 8px;
+}
+
+.marks div {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    width: calc(100% * var(--mark));
+    padding: 11px 16px;
+    background: var(--yellow);
+    color: var(--yellow-ink);
+    font-weight: 800;
+    clip-path: polygon(0 0, 100% 3px, calc(100% - 6px) 100%, 0 calc(100% - 2px));
+    animation: grow 0.7s cubic-bezier(0.2, 1, 0.3, 1) backwards;
+}
+
+.marks div:nth-child(2) { animation-delay: 0.07s; }
+.marks div:nth-child(3) { animation-delay: 0.14s; }
+.marks div:nth-child(4) { animation-delay: 0.21s; }
+
+@keyframes grow {
+    from { width: 0; }
+}
+
+.staff {
+    width: 100%;
+    max-height: 46svh;
+}
+
+.staff path {
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 2.5;
+    animation: arrive 0.5s ease 1.3s backwards;
+}
+
+.staff circle {
+    fill: var(--cream);
+    animation: file-in 0.9s cubic-bezier(0.5, 0, 0.1, 1) 0.45s backwards;
+}
+
+.staff circle:first-of-type {
+    fill: var(--orange);
+}
+
+@keyframes file-in {
+    from { transform: translate(var(--x), var(--y)); }
+}
+
+.drums {
+    width: 100%;
+    min-height: 0;
+    max-height: 56svh;
+    object-fit: cover;
+    object-position: 42% 50%;
+}
+
+.photos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.photos img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.stage > a {
+    align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+    .page {
+        display: block;
+    }
+
+    .words {
+        padding: 24px var(--gutter) 40px;
+    }
+
+    .words .contact {
+        gap: 0 14px;
+        font-size: 0.92rem;
+    }
+
+    .contact a:first-child {
+        flex-basis: 100%;
+    }
+
+    /* the proof opens under the line it belongs to */
+    .stage {
+        height: auto;
+        margin: 10px calc(var(--gutter) * -1) 18px;
+        padding: 20px var(--gutter) 24px;
+    }
+
+    .words .stage h2 {
+        margin: 0;
+        font-size: 2rem;
+    }
+
+    .words .stage p {
+        margin-bottom: 0;
+        font-size: 0.95rem;
+    }
+
+    .media {
+        flex: none;
+        height: min(92vw, 420px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage, .marks div, .staff path, .staff circle { animation: none; }
+}
+
+@media print {
+    .page { display: block; }
+    .side, .wire, .stage { display: none; }
+}

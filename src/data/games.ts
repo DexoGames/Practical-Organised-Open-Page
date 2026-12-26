@@ -18,9 +18,33 @@ const allGames: Game[] = [
     demo: "pub-team",
     tags: ["Unity", "C#", "Simulation Algorithms"],
     featured: true,
-    featuredOrder: 4,
+    featuredOrder: 3,
     inDevelopment: true,
     links: {},
+  },
+  {
+    id: "damaskus",
+    title: "Damaskus",
+    genre: "Puzzle",
+    platform: "pc",
+    description:
+      "My team and I made this mask-swapping puzzle game for Global Game Jam 2026. It won the Southampton Players’ Choice Award.",
+    year: "2026",
+    image: "/images/projects/damaskus-cover.webp",
+    imageFocus: "bottom",
+    colours: { background: "#f2bd62", ink: "#2a1605", accent: "#0f6f8c", accentInk: "#fff" },
+    tags: ["Godot", "Puzzle Design", "Game Jam", "Git"],
+    featured: true,
+    featuredOrder: 1,
+    inDevelopment: false,
+    badge: {
+      text: "Game Jam Winner",
+      icon: "fa-trophy",
+    },
+    links: {
+      play: "https://damaskus.indigo.spot",
+      github: "https://github.com/Lem0naise/damaskus",
+    },
   },
   {
     id: "game1",
@@ -34,7 +58,7 @@ const allGames: Game[] = [
     colours: { background: "#8ecbdd", ink: "#0c2733", accent: "#ef4f23", accentInk: "#1d0500" },
     tags: ["Unity", "Online Leaderboards"],
     featured: true,
-    featuredOrder: 9,
+    featuredOrder: 6,
     inDevelopment: false,
     links: {
       play: "https://apps.apple.com/app/pile-up-2/id6473653290",
@@ -71,7 +95,6 @@ const allGames: Game[] = [
     colours: { background: "#191719", ink: "#ece6db", accent: "#ff4f7f", accentInk: "#2a0410" },
     tags: ["Unity", "C#", "Netcode for GameObjects", "Minimax"],
     featured: false,
-    featuredOrder: 5,
     inDevelopment: false,
     links: {
       play: "https://apps.apple.com/app/gridlock/id6651863189",

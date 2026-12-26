@@ -140,6 +140,18 @@
         font-size: 1.1rem;
     }
 
+    /* all four on one row */
+    .actions {
+        flex-wrap: nowrap;
+        gap: 7px;
+    }
+
+    .actions a {
+        flex: 1 0 auto;
+        justify-content: center;
+        padding-inline: 8px;
+    }
+
     .fact {
         padding: 13px 13px 12px;
     }

@@ -9,7 +9,7 @@
     grid-area: 1 / 1;
     display: grid;
     grid-template-columns: minmax(0, 61fr) minmax(0, 39fr);
-    min-height: clamp(380px, calc(100svh - var(--bar) - 13svh - 104px), 680px);
+    min-height: clamp(380px, calc(100svh - var(--bar) - 13svh - 12px), 772px);
     transition: transform 0.55s cubic-bezier(0.6, 0, 0.25, 1), visibility 0s;
 }
 
@@ -23,7 +23,7 @@
 }
 
 .info {
-    padding: 24px var(--gutter) 24px clamp(24px, 2.6vw, 44px);
+    padding: 24px var(--gutter) 94px clamp(24px, 2.6vw, 44px);
 }
 
 .title {
@@ -34,15 +34,25 @@
     color: var(--orange);
 }
 
+/* The next section's slope covers the bottom edge, so stop above it */
+.media {
+    margin-bottom: 34px;
+}
+
+/* Sits under the words, level with the bottom of the picture */
 .controls {
+    position: relative;
     display: flex;
-    align-items: center;
-    gap: 24px;
-    height: 104px;
-    padding-inline: var(--gutter);
+    align-items: flex-end;
+    gap: 20px;
+    width: 39%;
+    height: 82px;
+    margin: -82px 0 0 61%;
+    padding: 0 var(--gutter) 34px clamp(24px, 2.6vw, 44px);
 }
 
 .counter {
+    line-height: 48px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -56,15 +66,20 @@
     gap: 10px;
 }
 
-.btns button {
-    --wx: 3px;
-    --wy: 4px;
+/* The two lean towards each other, with their tops and bottoms level */
+.btns > button:nth-child(n) {
+    --wx: 5px;
+    --ax: 0; --ay: 0; --bx: 0; --by: 0; --cx: 1; --cy: 0; --dx: 0; --dy: 0;
     width: 48px;
     height: 48px;
     background: color-mix(in srgb, currentColor 16%, transparent);
     border: 0;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease, clip-path 0.2s ease;
+}
+
+.btns > button:nth-child(2) {
+    --cx: 0; --dx: 1;
 }
 
 @media (hover: hover) {
@@ -79,6 +94,10 @@
         grid-template: clamp(250px, 72vw, 460px) 1fr / minmax(0, 1fr);
     }
 
+    .media {
+        margin-bottom: 0;
+    }
+
     .info {
         justify-content: flex-start;
         padding: 20px var(--gutter) 10px;
@@ -89,7 +108,11 @@
     }
 
     .controls {
-        height: 88px;
+        justify-content: space-between;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 14px var(--gutter) 30px;
     }
 }
 

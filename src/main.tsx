@@ -15,7 +15,8 @@ const app = (
   </StrictMode>
 );
 
-if (window.location.pathname === "/" && root.hasChildNodes()) {
+// The home page and the CV arrive already rendered, marked with whose page it is. See prerender.tsx.
+if (root.dataset.path === window.location.pathname.replace(/\/$/, "")) {
   hydrateRoot(root, app);
 } else {
   createRoot(root).render(app);

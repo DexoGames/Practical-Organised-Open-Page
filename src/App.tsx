@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { CvPage } from "./pages/CvPage";
 import { HomePage } from "./pages/HomePage";
 import { PhotosPage } from "./pages/PhotosPage";
 import { Bomb } from "./components/Bomb/Bomb";
@@ -11,6 +12,7 @@ export function App() {
       <div id="pageWrapper">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/cv" element={<CvPage />} />
           <Route path="/photos" element={<PhotosPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,146 +1,206 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DemoBox } from "./DemoBox";
 import styles from "./ForiomDemo.module.css";
 
 type Operator = "x" | "/" | "+" | "-";
-interface Term { operator: Operator; value: number }
+interface Step { operator: Operator; value: number }
 
-const OPERATORS: { name: string; operator: Operator; start: number }[] = [
-  { name: "Add", operator: "+", start: 1 },
-  { name: "Multiply", operator: "x", start: 2 },
-  { name: "Divide", operator: "/", start: 2 },
-  { name: "Subtract", operator: "-", start: 1 },
-];
-const MAX_TERMS = 3;
-
-const apply = (terms: Term[], height: number) =>
-  terms.reduce((sum, { operator, value }) => {
-    if (operator === "x") return sum * value;
-    if (operator === "/") return sum / value;
-    return operator === "+" ? sum + value : sum - value;
-  }, height);
-
-// Each level is the gap a formula makes. height = wobble x 3, then x 2 + 1, then / 2 - 2.
-const LEVELS: Term[][] = [
-  [{ operator: "x", value: 3 }],
+// Each stretch of the ride follows one of these, starting from a wobble.
+const FORMULAS: Step[][] = [
+  [{ operator: "x", value: 2 }],
   [{ operator: "x", value: 2 }, { operator: "+", value: 1 }],
+  [{ operator: "x", value: 3 }],
   [{ operator: "/", value: 2 }, { operator: "-", value: 2 }],
+  [{ operator: "x", value: 4 }, { operator: "/", value: 3 }],
 ];
 
-// The world is 60 across and 6 up or down from the middle line.
-const END = 60, REACH = 6;
-const WIDTH = 600, HEIGHT = 300;
-const GAP = 2.1; // how far the walls stand off the right path
-const BALL = 0.55;
-const x = (across: number) => (across / END) * WIDTH;
-const y = (height: number) => HEIGHT / 2 - (height / REACH) * (HEIGHT / 2);
-const wobble = (across: number) => Math.sin((across / 20) * Math.PI);
-const heightAt = (terms: Term[], across: number) => apply(terms, wobble(across));
-const steps = Array.from({ length: END * 2 + 1 }, (_, i) => i / 2);
-const curve = (terms: Term[], shift: number) =>
-  steps.map((across) => `${x(across)} ${y(heightAt(terms, across) + shift)}`).join("L");
+const STRETCH = 60; // how far each formula lasts
+const CHANGE = 14; // how much of that is spent turning into the next one
+const SPEED = 11; // units a second
+const VIEW = 52; // units across the screen
+const BALL_AT = 0.42; // where the ball sits across it
+const TRAIL = 7;
 
-const crashed = (terms: Term[], level: Term[], across: number) =>
-  Math.abs(heightAt(terms, across) - heightAt(level, across)) > GAP - BALL;
+const apply = (steps: Step[], start: number) =>
+  steps.reduce((height, { operator, value }) => {
+    if (operator === "x") return height * value;
+    if (operator === "/") return height / value;
+    return operator === "+" ? height + value : height - value;
+  }, start);
 
-/** Build a formula, press move, and see whether its curve gets through. */
+const wobble = (across: number) => Math.sin((across / 12) * Math.PI);
+const stretchAt = (across: number) => Math.floor(across / STRETCH);
+const formulaIn = (stretch: number) => FORMULAS[((stretch % FORMULAS.length) + FORMULAS.length) % FORMULAS.length];
+
+function heightAt(across: number) {
+  const stretch = stretchAt(across);
+  const from = apply(formulaIn(stretch), wobble(across));
+  const into = Math.max(0, (across - stretch * STRETCH - (STRETCH - CHANGE)) / CHANGE);
+  if (!into) return from;
+  const ease = into * into * (3 - 2 * into);
+  return from + (apply(formulaIn(stretch + 1), wobble(across)) - from) * ease;
+}
+
+/** How far the walls stand off the path. It opens and closes a little as you go. */
+const gapAt = (across: number) => 1.75 + 0.45 * Math.sin(across * 0.21);
+
+function draw(canvas: HTMLCanvasElement, across: number) {
+  const context = canvas.getContext("2d");
+  const { clientWidth: width, clientHeight: height } = canvas;
+  if (!context || !width) return;
+  const scale = Math.min(2, window.devicePixelRatio);
+  if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+  }
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+
+  const unit = width / VIEW;
+  const rise = (height * 0.41) / 6;
+  const middle = height * 0.575;
+  const left = across - VIEW * BALL_AT;
+  const x = (at: number) => (at - left) * unit;
+  const y = (up: number) => middle - up * rise;
+
+  context.fillStyle = "#0b2c36";
+  context.fillRect(0, 0, width, height);
+
+  // The graph paper
+  context.lineWidth = 1;
+  context.strokeStyle = "rgba(127, 178, 176, 0.42)";
+  context.beginPath();
+  for (let up = -8; up <= 8; up++) {
+    context.moveTo(0, y(up));
+    context.lineTo(width, y(up));
+  }
+  const tens = Array.from({ length: Math.ceil(VIEW / 10) + 1 }, (_, i) => (Math.floor(left / 10) + i) * 10);
+  for (const ten of tens) {
+    context.moveTo(x(ten), 0);
+    context.lineTo(x(ten), height);
+  }
+  context.stroke();
+  context.strokeStyle = "#e6f6f7";
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.moveTo(0, middle);
+  context.lineTo(width, middle);
+  context.stroke();
+  context.fillStyle = "#9cc4c3";
+  context.font = `${Math.max(10, Math.min(15, width * 0.019))}px Arial, sans-serif`;
+  context.textAlign = "center";
+  context.textBaseline = "top";
+  for (const ten of tens) if (ten > 0) context.fillText(String(ten), x(ten), middle + 6);
+
+  // The walls, with a lit edge
+  for (const side of [1, -1]) {
+    const edge = new Path2D();
+    for (let px = -4; px <= width + 4; px += 4) {
+      const at = left + px / unit;
+      edge.lineTo(px, y(heightAt(at) + side * gapAt(at)));
+    }
+    const wall = new Path2D(edge);
+    wall.lineTo(width + 4, side === 1 ? -4 : height + 4);
+    wall.lineTo(-4, side === 1 ? -4 : height + 4);
+    wall.closePath();
+    context.fillStyle = "#020607";
+    context.fill(wall);
+    context.strokeStyle = "rgba(120, 214, 214, 0.35)";
+    context.lineWidth = 7;
+    context.stroke(edge);
+    context.strokeStyle = "#7fd0cf";
+    context.lineWidth = 2;
+    context.stroke(edge);
+  }
+
+  // The trail, thinning out behind the ball
+  const size = Math.max(5.5, Math.min(11, unit * 0.72));
+  const spine = Array.from({ length: 36 }, (_, i) => {
+    const at = across - (i / 35) * TRAIL;
+    return { x: x(at), y: y(heightAt(at)) };
+  });
+  const sides = spine.map((point, i) => {
+    const ahead = spine[Math.max(0, i - 1)];
+    const behind = spine[Math.min(35, i + 1)];
+    const length = Math.hypot(ahead.x - behind.x, ahead.y - behind.y) || 1;
+    const half = size * 0.92 * (1 - i / 35);
+    return { point, across: ((ahead.y - behind.y) / length) * half, up: (-(ahead.x - behind.x) / length) * half };
+  });
+  const tail = context.createLinearGradient(spine[35].x, 0, spine[0].x, 0);
+  tail.addColorStop(0, "#7a0a22");
+  tail.addColorStop(1, "#f0123f");
+  context.fillStyle = tail;
+  context.shadowColor = "#ff2450";
+  context.shadowBlur = 18 * scale;
+  context.beginPath();
+  for (const side of sides) context.lineTo(side.point.x + side.across, side.point.y + side.up);
+  for (const side of sides.reverse()) context.lineTo(side.point.x - side.across, side.point.y - side.up);
+  context.fill();
+
+  context.shadowColor = "#fff";
+  context.shadowBlur = 10 * scale;
+  context.fillStyle = "#fff";
+  context.beginPath();
+  context.arc(spine[0].x, spine[0].y, size, 0, Math.PI * 2);
+  context.fill();
+  context.shadowBlur = 0;
+}
+
+/** Boxes inside boxes, as the game shows a formula. */
+function Formula({ steps }: { steps: Step[] }) {
+  return steps.reduce<ReactNode>(
+    (inside, { operator, value }, i) => (
+      <span key={i} className={styles.box}>
+        {operator === "x" ? <><b>{value}</b>x{inside}</> : <>{inside}{operator}<b>{value}</b></>}
+      </span>
+    ),
+    <span className={styles.box}>wobble</span>,
+  );
+}
+
+/** A ride through the game: the formula changes and the ball follows its curve. */
 export default function ForiomDemo() {
-  const [levelIndex, setLevelIndex] = useState(0);
-  const [terms, setTerms] = useState<Term[]>([]);
-  const [run, setRun] = useState<{ at: number; state: "moving" | "crashed" | "through" } | null>(null);
-  const frame = useRef(0);
-  const level = LEVELS[levelIndex];
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [stretch, setStretch] = useState(0);
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(() => {
+    const board = canvas.current!;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let across = 22;
+    let last = 0;
+    let frame = 0;
 
-  function change(next: Term[]) {
-    cancelAnimationFrame(frame.current);
-    setRun(null);
-    setTerms(next);
-  }
-
-  function adjust(index: number, by: number) {
-    change(terms
-      .map((term, i) => (i === index ? { ...term, value: Math.min(9, term.value + by) } : term))
-      .filter(({ value }) => value > 0));
-  }
-
-  function move() {
-    cancelAnimationFrame(frame.current);
-    const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now();
-    let checked = 0;
     const tick = (now: number) => {
-      const at = instant ? END : Math.min(END, ((now - start) / 1000) * 26);
-      for (; checked < at; checked += 0.25) {
-        if (crashed(terms, level, checked)) return setRun({ at: checked, state: "crashed" });
-      }
-      setRun({ at, state: at === END ? "through" : "moving" });
-      if (at < END) frame.current = requestAnimationFrame(tick);
+      across += Math.min(0.05, (now - last) / 1000) * SPEED;
+      last = now;
+      // The formula swaps halfway through the change
+      setStretch(stretchAt(across + CHANGE / 2));
+      draw(board, across);
+      frame = requestAnimationFrame(tick);
     };
-    frame.current = requestAnimationFrame(tick);
-  }
 
-  function next() {
-    setLevelIndex((levelIndex + 1) % LEVELS.length);
-    change([]);
-  }
-
-  const at = run?.at ?? 0;
-  // A trail that thins out behind the ball
-  const trail = Array.from({ length: 14 }, (_, i) => at - i * 0.55).filter((across) => across >= 0);
+    const resized = new ResizeObserver(() => draw(board, across));
+    resized.observe(board);
+    // Only runs while it's on screen
+    const seen = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (!entry.isIntersecting || still) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    });
+    seen.observe(board);
+    return () => {
+      cancelAnimationFrame(frame);
+      resized.disconnect();
+      seen.disconnect();
+    };
+  }, []);
 
   return (
     <DemoBox className={styles.demo}>
-      <div className={styles.blocks}>
-        {OPERATORS.map(({ name, operator, start }) => (
-          <button key={name} type="button" disabled={terms.length === MAX_TERMS} onClick={() => change([...terms, { operator, value: start }])}>{name}</button>
-        ))}
-      </div>
-
-      <div className={styles.formula}>
-        <span>height =</span>
-        <span className={styles.wobble}>wobble</span>
-        {terms.map(({ operator, value }, i) => (
-          <span key={i} className={styles.term}>
-            {operator}
-            <span className={styles.number}>
-              <button type="button" aria-label="Less" onClick={() => adjust(i, -1)}>−</button>
-              <b>{value}</b>
-              <button type="button" aria-label="More" onClick={() => adjust(i, 1)}>+</button>
-            </span>
-          </span>
-        ))}
-        {run?.state === "through"
-          ? <button type="button" className={styles.next} onClick={next}>next</button>
-          : <button type="button" className={styles.move} onClick={move}>move</button>}
-      </div>
-
-      <svg className={styles.graph} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={`A winding gap between two walls. ${run?.state === "crashed" ? "The ball hit a wall." : run?.state === "through" ? "The ball got through." : ""}`}>
-        <g className={styles.grid}>
-          {[10, 20, 30, 40, 50].map((across) => <path key={across} d={`M${x(across)} 0V${HEIGHT}`} />)}
-          {[-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].map((height) => <path key={height} d={`M0 ${y(height)}H${WIDTH}`} />)}
-          <path className={styles.axis} d={`M0 ${y(0)}H${WIDTH}`} />
-        </g>
-        <path className={styles.wall} d={`M0 0L${curve(level, GAP)}L${WIDTH} 0Z`} />
-        <path className={styles.wall} d={`M0 ${HEIGHT}L${curve(level, -GAP)}L${WIDTH} ${HEIGHT}Z`} />
-      </svg>
-
-      {/* Drawn separately, so the ball stays round whatever shape the graph is */}
-      <div className={styles.world}>
-        {[10, 20, 30, 40, 50].map((across) => <small key={across} style={{ left: `${(across / END) * 100}%` }}>{across}</small>)}
-        {trail.map((across, i) => (
-          <i
-            key={i}
-            className={i === 0 ? styles.ball : styles.trail}
-            data-crashed={run?.state === "crashed" || undefined}
-            style={{
-              left: `${(across / END) * 100}%`,
-              top: `${(y(heightAt(terms, across)) / HEIGHT) * 100}%`,
-              scale: i === 0 ? undefined : String(1 - i / 14),
-            }}
-          />
-        )).reverse()}
+      <canvas ref={canvas} className={styles.graph} role="img" aria-label="A ball following the curve of a formula through a winding gap between two walls" />
+      <div className={styles.formula} aria-hidden="true">
+        height =
+        <span key={stretch} className={styles.steps}><Formula steps={formulaIn(stretch)} /></span>
       </div>
     </DemoBox>
   );

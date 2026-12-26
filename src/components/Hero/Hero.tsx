@@ -6,7 +6,6 @@ import styles from "./Hero.module.css";
 
 /** The first screen: a poster with the name as big as it goes, and the CV in four cards. */
 export function Hero() {
-  const github = SOCIALS_DATA.find((social) => social.id === "github");
   const [firstName, lastName] = PROFILE_DATA.name.split(" ");
 
   return (
@@ -20,7 +19,10 @@ export function Hero() {
           <p className={styles.bio}>{PROFILE_DATA.heroBio}</p>
           <div className={styles.actions}>
             <Button href="#featured" external={false}>View work</Button>
-            {github && <Button href={github.url} variant="secondary">GitHub</Button>}
+            <Button href="/cv/" variant="secondary" external={false}>CV</Button>
+            {SOCIALS_DATA.filter(({ id }) => id === "linkedin" || id === "github").map(({ id, name, url }) => (
+              <Button key={id} href={url} variant="secondary">{name}</Button>
+            ))}
           </div>
         </div>
         <img className={cx(styles.photo, "wonk")} src={PROFILE_DATA.photo} alt="" width={903} height={643} />

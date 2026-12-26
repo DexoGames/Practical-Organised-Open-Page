@@ -16,7 +16,7 @@ interface Player {
   /** Best position first, then others they can cover. */
   plays: string[];
   grade: string;
-  /** 0 (furious) to 4 (delighted), before you start moving them about. */
+  /** 0 (angry) to 4 (happy), before you start moving them about. */
   mood: number;
 }
 
@@ -34,20 +34,14 @@ const SQUAD: Player[] = [
   { name: "Acaster", plays: ["GK"], grade: "D", mood: 3 },
 ];
 
-const MOOD_COLOURS = ["#d8401f", "#f07b1f", "#f2b631", "#b9d94b", "#6fd36b"];
-
-function Face({ mood }: { mood: number }) {
-  const curve = (mood - 2) * 2.2;
-  return (
-    <svg className={styles.face} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" fill={MOOD_COLOURS[mood]} />
-      <g fill="none" stroke="#1c1412" strokeWidth="2.2" strokeLinecap="round">
-        <path d="M8.4 8.6v1.2M15.6 8.6v1.2" />
-        <path d={`M7.4 ${16 - curve / 2}Q12 ${16 + curve} 16.6 ${16 - curve / 2}`} />
-      </g>
-    </svg>
-  );
-}
+/** The game's own faces and the colours it tints them, worst mood first. */
+const MOODS = [
+  { face: "angry", colour: "#cc1a00" },
+  { face: "upset", colour: "#ff8000" },
+  { face: "neutral", colour: "#ffeb04" },
+  { face: "content", colour: "#80e680" },
+  { face: "happy", colour: "#0db31a" },
+];
 
 /** How well a player knows a position: 2 their own, 1 one they can cover, 0 neither. */
 const fit = (player: Player, position: string): number =>
@@ -68,16 +62,16 @@ export default function PubTeamDemo() {
   const push = mentality - 2;
   const wide = formation === "4-3-3" ? 1 : 0;
   const crowded = formation === "3-5-2" ? 1 : 0;
-  const stats = [
-    { name: "Complexity", value: 38 + crowded * 22 + wide * 6 + Math.abs(push) * 7 },
-    { name: "Pressure", value: 50 + push * 15 },
-    { name: "Familiarity", value: familiarity * 100 },
-    { name: "Intensity", value: 60 + push * 13 },
-    { name: "Security", value: 40 - push * 14 + (1 - wide) * 12 },
-    { name: "Stability", value: 48 - push * 8 + (familiarity - 0.8) * 60 },
-    { name: "Control", value: 58 + crowded * 20 - Math.abs(push) * 9 },
-    { name: "Creativity", value: 46 + push * 9 + wide * 12 },
-    { name: "Threat", value: 52 + push * 16 + wide * 5 },
+  const stats: { name: string; value: number; kind: "shape" | "know" | "attack" | "defend" }[] = [
+    { name: "Complexity", value: 38 + crowded * 22 + wide * 6 + Math.abs(push) * 7, kind: "shape" },
+    { name: "Familiarity", value: familiarity * 100, kind: "know" },
+    { name: "Creativity", value: 46 + push * 9 + wide * 12, kind: "shape" },
+    { name: "Pressure", value: 50 + push * 15, kind: "attack" },
+    { name: "Intensity", value: 60 + push * 13, kind: "attack" },
+    { name: "Threat", value: 52 + push * 16 + wide * 5, kind: "attack" },
+    { name: "Security", value: 40 - push * 14 + (1 - wide) * 12, kind: "defend" },
+    { name: "Stability", value: 48 - push * 8 + (familiarity - 0.8) * 60, kind: "defend" },
+    { name: "Control", value: 58 + crowded * 20 - Math.abs(push) * 9, kind: "defend" },
   ];
 
   function press(player: Player) {
@@ -91,6 +85,10 @@ export default function PubTeamDemo() {
       <div className={styles.screen}>
         <div className={styles.tactics}>
           <div className={styles.pitch}>
+            <svg className={styles.markings} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 2H98V98H2ZM2 50H98M24 2V17H76V2M38 2V7H62V2M24 98V83H76V98M38 98V93H62V98" />
+              <ellipse cx="50" cy="50" rx="13" ry="13" />
+            </svg>
             {SQUAD.map((player) => {
               const i = squad.indexOf(player);
               const [position, x, y] = spots[i];
@@ -105,8 +103,8 @@ export default function PubTeamDemo() {
                   aria-label={`${player.name}, ${position}${fits[i] === 0 ? ", out of position" : ""}`}
                   onClick={() => press(player)}
                 >
-                  <i className={styles.grade}>{player.grade}</i>
-                  <Face mood={mood} />
+                  <img className={styles.grade} src={`/images/pubteam/rating-${player.grade.toLowerCase()}.webp`} alt="" />
+                  <i className={styles.face} style={{ "--face": `url(/images/pubteam/morale-${MOODS[mood].face}.webp)`, background: MOODS[mood].colour } as CSSProperties} />
                   <b className={styles[`fit${fits[i]}`]}>{position}</b>
                   <span>{player.name}</span>
                 </button>
@@ -125,10 +123,10 @@ export default function PubTeamDemo() {
         </div>
 
         <dl className={styles.stats}>
-          {stats.map(({ name, value }) => (
-            <div key={name}>
+          {stats.map(({ name, value, kind }) => (
+            <div key={name} className={styles[kind]}>
               <dt>{name}</dt>
-              <dd aria-label={`${percent(value)}%`}><i className={cx(name === "Familiarity" && value < 60 && styles.low)} style={{ transform: `scaleX(${percent(value) / 100})` }} /></dd>
+              <dd aria-label={`${percent(value)}%`}><i style={{ transform: `scaleX(${percent(value) / 100})` }} /></dd>
             </div>
           ))}
         </dl>

@@ -17,15 +17,8 @@ export const PROFILE_DATA: Profile = {
       ink: "#fff",
     },
     {
-      title: "Cisco",
-      text: "Spring intern, May 2023. Wrote a Python program to organise employee data.",
-      href: "#about",
-      background: "var(--teal)",
-      ink: "#fff",
-    },
-    {
-      title: "Games",
-      text: "Shipped mobile games to iOS and Android. Now making Pub Team Manager.",
+      title: "Mobile Games",
+      text: "Shipped many mobile games to iOS and Android. Now making Pub Team Manager.",
       href: "#games",
       background: "var(--black)",
       ink: "var(--bone)",
@@ -37,15 +30,22 @@ export const PROFILE_DATA: Profile = {
       background: "var(--yellow)",
       ink: "var(--yellow-ink)",
     },
+    {
+      title: "Photography",
+      text: "Animals, gigs and cities, shot on my Sony camera and collected on Dexo Photos.",
+      href: "#photos",
+      background: "var(--teal)",
+      ink: "#fff",
+    },
   ],
 
   experienceDetails: [
     {
       title: "University coursework",
-      text: "For my degree, I built a chess bot in Python and wrote a Bash ETL pipeline to turn XML files into CSVs. I also designed a relational database in SQL, normalised it to third normal form, and worked with a team using Agile to build a health app.",
+      text: "For my degree, I developed a query language for RDF files, built a chess bot in Python and got 90% in Artificial Intelligence. My third-year project uses story sifting and language models to generate conversations between a football manager and their players.",
     },
     {
-      title: "Cisco internship",
+      title: "Cisco work experience",
       text: "Cisco engineers mentored me while I developed a Python program that used nested recursion to sort large employee datasets into an organisational hierarchy and generate reporting statistics.",
     },
     {

@@ -61,6 +61,7 @@ export interface Game {
   featured?: boolean;
   featuredOrder?: number;
   inDevelopment?: boolean;
+  badge?: Badge;
   links: ProjectLinks;
 }
 

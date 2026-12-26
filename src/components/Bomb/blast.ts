@@ -2,22 +2,25 @@
  * Blows the page apart. Everything on screen is swapped for copies that behave
  * like solid objects: the wave front reaches near things first and throws small
  * things further, then they fall, tumble, pile up along the bottom of the
- * window, and are swept back to where they belong.
+ * window. A moment later they pull themselves together and hop back home, with
+ * a few going to the wrong place first.
  */
+
+import styles from "./Bomb.module.css";
 
 /** Pixels per second. The visible ring is drawn at the same speed. */
 export const WAVE_SPEED = 2600;
 
-const GRAVITY = 2600;
-const FORCE = 2700;
+const GRAVITY = 2800;
+const FORCE = 4100;
 const BOUNCE = 0.22;
 const FRICTION = 0.5;
 const STEP = 1 / 120;
-const MOST_PIECES = 170;
+const MOST_PIECES = 210;
+const MOST_SHARDS = 54;
 const LETTERS_FROM = 34; // text this big breaks into letters, smaller text into words
-const LONGEST_FALL = 3.2;
-const LIE_STILL = 0.45;
-const RETURN_TIME = 0.75;
+const LONGEST_FALL = 3.4;
+const LIE_STILL = 0.7;
 const COLUMN = 8; // how finely the heap's outline is stored
 
 /** Thrown in one piece. Buttons that are only words are marked "text" and break up instead. */
@@ -52,6 +55,10 @@ interface Piece {
   launched: boolean;
   still: number;
   asleep: boolean;
+  /** Bigger than 1 when it is flying at the glass. */
+  scale: number;
+  /** Where on the glass it will hit, for the few that do. */
+  splat?: Point;
 }
 
 const between = (low: number, high: number) => low + Math.random() * (high - low);
@@ -66,11 +73,9 @@ function onScreen(element: Element, rect: DOMRect) {
   return hit !== null && (element.contains(hit) || hit.contains(element));
 }
 
-function makePiece(copy: HTMLElement, rect: DOMRect, origin: Point, home?: () => DOMRect): Piece {
+/** The points around a box that can touch things. */
+function boxEdge(rect: DOMRect) {
   const halfWidth = rect.width / 2, halfHeight = rect.height / 2;
-  const x = rect.left + halfWidth, y = rect.top + halfHeight;
-  const mass = Math.max(200, rect.width * rect.height);
-
   const edge: Point[] = [];
   const across = clamp(Math.ceil(rect.width / 60), 1, 8), down = clamp(Math.ceil(rect.height / 60), 1, 8);
   for (let i = 0; i <= across; i++) {
@@ -81,6 +86,13 @@ function makePiece(copy: HTMLElement, rect: DOMRect, origin: Point, home?: () =>
     const py = -halfHeight + (rect.height * i) / down;
     edge.push({ x: -halfWidth, y: py }, { x: halfWidth, y: py });
   }
+  return edge;
+}
+
+function makePiece(copy: HTMLElement, rect: DOMRect, origin: Point, home?: () => DOMRect, edge = boxEdge(rect)): Piece {
+  const halfWidth = rect.width / 2, halfHeight = rect.height / 2;
+  const x = rect.left + halfWidth, y = rect.top + halfHeight;
+  const mass = Math.max(200, rect.width * rect.height);
 
   Object.assign(copy.style, {
     position: "absolute", left: "0", top: "0", margin: "0", boxSizing: "border-box",
@@ -95,7 +107,7 @@ function makePiece(copy: HTMLElement, rect: DOMRect, origin: Point, home?: () =>
     spinLightness: 12 / (mass * (rect.width ** 2 + rect.height ** 2)),
     drag: clamp(40 / Math.sqrt(mass), 0.06, 1.1),
     hitAt: Math.hypot(x - origin.x, y - origin.y) / WAVE_SPEED,
-    launched: false, still: 0, asleep: false,
+    launched: false, still: 0, asleep: false, scale: 1,
   };
 }
 
@@ -114,6 +126,61 @@ function copyWhole(element: HTMLElement) {
   }
   for (const part of [copy, ...copy.querySelectorAll("[id]")]) part.removeAttribute("id");
   return copy;
+}
+
+/** Copies come with blank canvases. */
+function copyCanvases(copy: HTMLElement, element: HTMLElement) {
+  const drawn = element.querySelectorAll("canvas");
+  copy.querySelectorAll("canvas").forEach((canvas, i) => {
+    if (drawn[i].width) canvas.getContext("2d")?.drawImage(drawn[i], 0, 0);
+  });
+}
+
+/** Breaks something big into jagged bits, each showing its own part of it. */
+function shatter(element: HTMLElement, rect: DOMRect, origin: Point): Piece[] {
+  const whole = copyWhole(element);
+  const across = clamp(Math.round(rect.width / 175), 1, 4), down = clamp(Math.round(rect.height / 165), 1, 4);
+  if (across * down === 1) {
+    copyCanvases(whole, element);
+    return [makePiece(whole, rect, origin, () => element.getBoundingClientRect())];
+  }
+  const corner = (column: number, row: number): Point => ({
+    x: ((column + (column % across ? between(-0.33, 0.33) : 0)) * rect.width) / across,
+    y: ((row + (row % down ? between(-0.33, 0.33) : 0)) * rect.height) / down,
+  });
+  const corners = Array.from({ length: down + 1 }, (_, row) => Array.from({ length: across + 1 }, (_, column) => corner(column, row)));
+
+  const bits: Point[][] = [];
+  for (let row = 0; row < down; row++) {
+    for (let column = 0; column < across; column++) {
+      const [a, b, c, d] = [corners[row][column], corners[row][column + 1], corners[row + 1][column + 1], corners[row + 1][column]];
+      if (Math.random() < 0.45) bits.push([a, b, c], [a, c, d]);
+      else bits.push([a, b, c, d]);
+    }
+  }
+
+  return bits.map((points) => {
+    const left = Math.min(...points.map(({ x }) => x)), top = Math.min(...points.map(({ y }) => y));
+    const width = Math.max(...points.map(({ x }) => x)) - left, height = Math.max(...points.map(({ y }) => y)) - top;
+    const bit = document.createElement("div");
+    const picture = whole.cloneNode(true) as HTMLElement;
+    copyCanvases(picture, element);
+    Object.assign(picture.style, {
+      position: "absolute", left: `${-left}px`, top: `${-top}px`, margin: "0", boxSizing: "border-box",
+      width: `${rect.width}px`, height: `${rect.height}px`, maxWidth: "none", translate: "none", transition: "none",
+    });
+    bit.style.overflow = "hidden";
+    bit.style.clipPath = `polygon(${points.map(({ x, y }) => `${x - left}px ${y - top}px`).join(",")})`;
+    bit.append(picture);
+    const edge = points.flatMap((point, i) => {
+      const next = points[(i + 1) % points.length];
+      return [point, { x: (point.x + next.x) / 2, y: (point.y + next.y) / 2 }];
+    }).map(({ x, y }) => ({ x: x - left - width / 2, y: y - top - height / 2 }));
+    return makePiece(bit, new DOMRect(rect.left + left, rect.top + top, width, height), origin, () => {
+      const now = element.getBoundingClientRect();
+      return new DOMRect(now.left + left, now.top + top, now.width && width, height);
+    }, edge);
+  });
 }
 
 function copyText(text: string, height: number, style: CSSStyleDeclaration) {
@@ -152,13 +219,22 @@ function* textRuns(node: Text, letters: boolean): Generator<Range> {
 function breakUp(page: HTMLElement, origin: Point) {
   const pieces: Piece[] = [];
   const originals = new Set<HTMLElement>();
+  let shards = 0;
   const skipped = '[data-blast="hinge"], [inert], .sr-only';
 
   for (const element of page.querySelectorAll<HTMLElement>(WHOLE)) {
     if (element.closest(skipped) || element.parentElement!.closest(WHOLE)) continue;
     const rect = element.getBoundingClientRect();
     if (!onScreen(element, rect)) continue;
-    pieces.push(makePiece(copyWhole(element), rect, origin, () => element.getBoundingClientRect()));
+    if (rect.width * rect.height > 26000 && shards < MOST_SHARDS) {
+      const bits = shatter(element, rect, origin);
+      shards += bits.length;
+      pieces.push(...bits);
+    } else {
+      const copy = copyWhole(element);
+      copyCanvases(copy, element);
+      pieces.push(makePiece(copy, rect, origin, () => element.getBoundingClientRect()));
+    }
     originals.add(element);
   }
 
@@ -181,7 +257,7 @@ function breakUp(page: HTMLElement, origin: Point) {
 }
 
 function bombShards(origin: Point): Piece[] {
-  return Array.from({ length: 11 }, (_, i) => {
+  return Array.from({ length: 16 }, (_, i) => {
     const size = between(14, 34);
     const shard = document.createElement("span");
     const corner = () => `${between(0, 30)}%`;
@@ -197,15 +273,15 @@ function launch(piece: Piece, origin: Point) {
   const distance = Math.hypot(x, y) || 1;
   const fading = 1 / (1 + (distance / (Math.hypot(innerWidth, innerHeight) * 0.45)) ** 1.5);
   // Heavy things barely shift where scraps of text go flying
-  const speed = FORCE * fading * clamp((9000 * piece.lightness) ** 0.3, 0.2, 1.2) * between(0.8, 1.15);
+  const speed = FORCE * fading * clamp((9000 * piece.lightness) ** 0.24, 0.42, 1.2) * between(0.75, 1.2);
   // Nothing sits under the bomb, so the blast always lifts a little
-  const pushX = (x / distance) * speed * between(0.3, 0.95), pushY = (y / distance - 0.4) * speed;
+  const pushX = (x / distance) * speed * between(0.3, 0.95), pushY = (y / distance - 0.5) * speed;
   piece.velocityX += pushX;
   piece.velocityY += pushY;
   // Hit off centre, so it tumbles
   const armX = between(-0.4, 0.4) * piece.halfWidth, armY = between(-0.4, 0.4) * piece.halfHeight;
   const twist = (armX * pushY - armY * pushX) * (piece.spinLightness / piece.lightness);
-  piece.spin += clamp(twist, -13, 13);
+  piece.spin += clamp(twist, -17, 17);
   piece.launched = true;
 }
 
@@ -310,20 +386,138 @@ function advance(piece: Piece, heap: Heap) {
   }
 }
 
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+const HIT = 0.26, STUCK = 0.95, SLID = 2.1;
 
-/** The top bar loses its right-hand screw, swings, and is pushed back up. */
+/** Hits the inside of the screen, sticks there, and squeaks slowly down it. */
+function flyAtGlass(piece: Piece, from: Point, age: number, print: () => void) {
+  const { x, y } = piece.splat!;
+  const full = clamp(210 / (piece.halfHeight * 2), 1.5, 4.5);
+  if (age < HIT) {
+    const t = age / HIT;
+    piece.x = from.x + (x - from.x) * t;
+    piece.y = from.y + (y - from.y) * t;
+    piece.scale = 1 + (full - 1) * t ** 1.6;
+    piece.angle = piece.spin * t;
+    return;
+  }
+  print();
+  const slide = clamp((age - STUCK) / (SLID - STUCK), 0, 1);
+  piece.x = x;
+  // In fits and starts
+  piece.y = y + 190 * slide ** 2 + Math.sin(slide * 22) * 5 * slide;
+  piece.scale = full * (1 + 0.16 * Math.exp(-(age - HIT) * 9) * Math.cos((age - HIT) * 40));
+  if (age < SLID) return;
+  piece.splat = undefined;
+  piece.launched = true;
+  piece.velocityY = 260;
+  piece.spin = between(-3, 3);
+}
+
+/** A star of cracks where a letter hit. */
+function glassPrint({ x, y }: Point) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", styles.splat);
+  svg.setAttribute("viewBox", "-150 -150 300 300");
+  svg.style.transform = `translate(${x}px, ${y}px)`;
+  const spokes = Array.from({ length: 13 }, (_, i) => {
+    const angle = (i / 13) * Math.PI * 2 + between(-0.16, 0.16);
+    const at = (out: number, bend: number) => `${(Math.cos(angle + bend) * out).toFixed(1)} ${(Math.sin(angle + bend) * out).toFixed(1)}`;
+    return { ring: at(between(48, 62), 0), line: `M${at(16, 0)}L${at(60, between(-0.1, 0.1))}L${at(between(86, 146), between(-0.14, 0.14))}` };
+  });
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", `${spokes.map(({ line }) => line).join("")}M${spokes.map(({ ring }) => ring).join("L")}Z`);
+  svg.append(path);
+  return svg;
+}
+
+const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+interface Pose { x: number; y: number; angle: number; width: number; height: number }
+interface Leg { until: number; pose: (t: number, age: number) => Pose }
+
+const WAKE = 0.32, LAND = 0.45;
+
+/**
+ * One piece's way home, as a string of moves. `place` gives where a piece
+ * belongs right now, so it all still lines up if the page scrolls meanwhile.
+ */
+function wayHome(piece: Piece, delay: number, turnsUp: "home" | "wrong" | "late", place: () => Point, wrongPlace: () => Point): Leg[] {
+  const small = Math.max(piece.halfWidth, piece.halfHeight) < 75;
+  const lying = { x: piece.x, y: piece.y, angle: Math.atan2(Math.sin(piece.angle), Math.cos(piece.angle)) };
+  const legs: Leg[] = [];
+  const add = (time: number, pose: Leg["pose"]) => legs.push({ until: (legs.at(-1)?.until ?? 0) + time, pose });
+  const upright = (at: Point): Pose => ({ ...at, angle: 0, width: 1, height: 1 });
+
+  const hop = (from: () => Point, to: () => Point, time: number, height: number, fromAngle: number, turns: number) =>
+    add(time, (t) => {
+      const start = from(), end = to();
+      return {
+        x: lerp(start.x, end.x, t),
+        y: lerp(start.y, end.y, t) - height * 4 * t * (1 - t),
+        angle: lerp(fromAngle, turns * Math.PI * 2, smooth(t)),
+        width: 1 - (small ? 0.14 : 0) * Math.sin(t * Math.PI),
+        height: 1 + (small ? 0.2 : 0) * Math.sin(t * Math.PI),
+      };
+    });
+  const land = (at: () => Point, time: number) =>
+    add(time, (_, age) => {
+      const shake = Math.exp(-9 * age) * Math.cos(26 * age);
+      return small
+        ? { ...upright(at()), y: at().y + piece.halfHeight * 0.34 * shake, width: 1 + 0.34 * shake, height: 1 - 0.34 * shake }
+        : { ...upright(at()), angle: 0.09 * Math.exp(-7 * age) * Math.sin(30 * age) };
+    });
+
+  // Lies there, shivers awake and crouches
+  add(delay, () => ({ ...lying, width: 1, height: 1 }));
+  add(WAKE, (t, age) => ({
+    ...lying, angle: lying.angle + Math.sin(age * 62) * 0.13 * t,
+    width: 1 + (small ? 0.22 * t ** 4 : 0), height: 1 - (small ? 0.3 * t ** 4 : 0),
+  }));
+
+  const far = Math.hypot(place().x - lying.x, place().y - lying.y);
+  const time = clamp(0.5 + far / 3200, 0.55, 0.85), height = between(50, 150) + far * 0.12;
+  const turns = small && Math.random() < 0.55 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+
+  if (turnsUp === "wrong") {
+    hop(() => lying, wrongPlace, time, height, lying.angle, turns);
+    land(wrongPlace, LAND);
+    add(0.25, () => upright(wrongPlace()));
+    // Looks left, looks right, realises
+    add(0.5, (t, age) => ({ ...upright(wrongPlace()), x: wrongPlace().x + Math.sin(age * 25) * 6, angle: Math.sin(age * 25) * 0.16 * (1 - t) }));
+    hop(wrongPlace, place, 0.6, 130, 0, 0);
+  } else if (turnsUp === "late") {
+    // Oversleeps, scurries along the floor, sizes up the jump and goes for it
+    const floor = innerHeight - piece.halfHeight;
+    const under = () => ({ x: place().x, y: floor });
+    const partWay = (part: number) => () => ({ x: lerp(lying.x, under().x, part), y: floor });
+    hop(() => lying, partWay(0.3), 0.26, 60, lying.angle, 0);
+    hop(partWay(0.3), partWay(0.65), 0.24, 60, 0, 0);
+    hop(partWay(0.65), under, 0.24, 60, 0, 0);
+    land(under, 0.4);
+    add(0.42, (t) => ({ ...upright(under()), y: floor + piece.halfHeight * 0.45 * smooth(t), width: 1 + 0.4 * smooth(t), height: 1 - 0.45 * smooth(t) }));
+    hop(under, place, 0.8, 190, 0, 2);
+  } else {
+    hop(() => lying, place, time, height, lying.angle, turns);
+  }
+  land(place, LAND);
+  return legs;
+}
+
+/** The top bar loses its right-hand screw, swings, and takes two goes to put back up. */
 function hingeFor(bar: HTMLElement | null) {
-  const droop = bar ? Math.min(0.2, Math.asin(Math.min(1, 150 / bar.offsetWidth))) : 0;
+  const droop = bar ? Math.min(0.3, Math.asin(Math.min(1, 230 / bar.offsetWidth))) : 0;
   let angle = 0, speed = 0;
+  const swing = (towards: number, pull: number, drag: number, seconds: number) => {
+    speed += (-pull * (angle - towards) - drag * speed) * seconds;
+    angle += speed * seconds;
+  };
   return {
-    drop(seconds: number) {
-      speed += (-70 * (angle - droop) - 3.4 * speed) * seconds;
-      angle += speed * seconds;
-    },
-    lift(seconds: number) {
-      speed += (-150 * angle - 24 * speed) * seconds;
-      angle += speed * seconds;
+    drop: (seconds: number) => swing(droop, 70, 2.6, seconds),
+    lift(since: number, seconds: number) {
+      if (since < 1.1) swing(droop * 0.12, 26, 7, seconds);
+      else if (since < 2) swing(droop, 120, 4, seconds); // it slips
+      else swing(0, 190, 13, seconds);
     },
     draw() {
       if (bar) bar.style.transform = `rotate(${angle}rad)`;
@@ -338,7 +532,7 @@ function hingeFor(bar: HTMLElement | null) {
 }
 
 /** Starts the blast. Returns a function that stops it and puts everything back. */
-export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onSwept: () => void, onDone: () => void) {
+export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onMending: () => void, onDone: () => void) {
   const { pieces: scenery, originals } = breakUp(page, origin);
   const pieces = [...scenery, ...bombShards(origin)];
   const heap = new Heap();
@@ -351,17 +545,28 @@ export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onS
   const visibility = new Map([...originals].map((element) => [element, element.style.visibility]));
   for (const element of originals) element.style.visibility = "hidden";
 
+  // Only single letters from big headings, which can take being blown up
+  const letters = scenery.filter(({ copy, halfHeight }) => copy.textContent!.length === 1 && halfHeight > 16);
+  const flyers = [...letters].sort(() => Math.random() - 0.5).slice(0, innerWidth < 700 ? 1 : 2);
+  const printed = new Set<Piece>();
+  const launchedFrom = new Map(flyers.map((piece) => [piece, { x: piece.x, y: piece.y }]));
+  flyers.forEach((piece, i) => {
+    piece.splat = { x: innerWidth * (i ? between(0.56, 0.68) : between(0.24, 0.4)), y: innerHeight * between(0.24, 0.42) };
+    piece.spin = between(-0.5, 0.5);
+    piece.copy.style.zIndex = "2";
+  });
+
   const jolt = page.animate(
-    [0, -13, 10, -7, 5, -3, 1, 0].map((x, i) => ({ transform: `translate(${x}px, ${(i % 2 ? 0.7 : -0.5) * x}px)` })),
-    { duration: 520, easing: "ease-out" },
+    [0, -30, 24, -19, 14, -10, 6, -3, 0].map((x, i) => ({ transform: `translate(${x}px, ${(i % 2 ? 0.8 : -0.6) * x}px) rotate(${x * 0.022}deg)` })),
+    { duration: 820, easing: "ease-out" },
   );
 
   let frame = 0, before = performance.now(), time = 0, behind = 0;
-  let sweep: { start: number; poses: { x: number; y: number; angle: number; delay: number }[] } | null = null;
+  let mending: { start: number; ways: Leg[][] } | null = null;
 
-  function draw(piece: Piece) {
+  function draw(piece: Piece, width = piece.scale, height = piece.scale) {
     piece.copy.style.transform =
-      `translate(${piece.x - piece.halfWidth}px, ${piece.y - piece.halfHeight}px) rotate(${piece.angle}rad)`;
+      `translate(${piece.x - piece.halfWidth}px, ${piece.y - piece.halfHeight}px) rotate(${piece.angle}rad) scale(${width}, ${height})`;
   }
 
   function fall(seconds: number) {
@@ -370,46 +575,79 @@ export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onS
       time += STEP;
       for (const piece of pieces) {
         if (piece.asleep || time < piece.hitAt) continue;
+        if (piece.splat) {
+          const spot = piece.splat;
+          flyAtGlass(piece, launchedFrom.get(piece)!, time - piece.hitAt, () => {
+            if (printed.has(piece)) return;
+            printed.add(piece);
+            debris.append(glassPrint(spot));
+          });
+          continue;
+        }
         if (!piece.launched) launch(piece, origin);
+        if (piece.scale > 1) piece.scale = Math.max(1, piece.scale - 14 * STEP);
         advance(piece, heap);
       }
       if (time > 0.12) hinge.drop(STEP);
     }
-    pieces.forEach(draw);
+    pieces.forEach((piece) => draw(piece));
   }
 
-  function startSweep() {
-    sweep = {
-      start: time,
-      poses: pieces.map(({ x, y, angle }) => ({
-        x, y,
-        // unwind the short way
-        angle: Math.atan2(Math.sin(angle), Math.cos(angle)),
-        delay: between(0, 0.22) + (0.3 * x) / innerWidth,
-      })),
+  function startMending() {
+    const centre = (piece: Piece) => () => {
+      const rect = piece.home!();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     };
-    onSwept();
+    // Roughly in reading order, so the page builds itself from the top
+    const rank = new Map([...scenery]
+      .map((piece) => ({ piece, at: centre(piece)() }))
+      .sort((a, b) => a.at.y / innerHeight - b.at.y / innerHeight + (a.at.x - b.at.x) / innerWidth / 3)
+      .map(({ piece }, i) => [piece, i / scenery.length]));
+
+    // A few small ones of about the same size mix up their places. Not capitals:
+    // "Dexter Smith" with those swapped is not a good look.
+    const small = scenery.filter((piece) => Math.max(piece.halfWidth, piece.halfHeight) < 75 && !/^\p{Lu}$/u.test(piece.copy.textContent!)).sort((a, b) => a.halfWidth - b.halfWidth);
+    const late = letters.length ? letters.reduce((last, piece) => (rank.get(piece)! > rank.get(last)! ? piece : last)) : null;
+    const swaps = new Map<Piece, Piece>();
+    for (let i = 0; i < 5 && small.length > 12; i++) {
+      const [one, other] = small.splice(Math.floor(between(0, small.length - 4)), 4).filter((piece) => piece !== late);
+      swaps.set(one, other).set(other, one);
+    }
+
+    const ways = pieces.map((piece): Leg[] => {
+      if (!piece.home) {
+        // Bits of the bomb sink through the floor
+        const { x, y, angle } = piece;
+        const wait = between(0, 0.8);
+        return [{ until: wait, pose: () => ({ x, y, angle, width: 1, height: 1 }) }, { until: wait + 0.9, pose: (t) => ({ x, y: y + 110 * t * t, angle, width: 1, height: 1 }) }];
+      }
+      const other = swaps.get(piece);
+      const place = centre(piece);
+      if (piece === late) return wayHome(piece, 3, "late", place, place);
+      if (other) return wayHome(piece, 0.3 + Math.min(rank.get(piece)!, rank.get(other)!) * 1.5, "wrong", place, centre(other));
+      return wayHome(piece, rank.get(piece)! * 2.3 + between(0, 0.25), "home", place, place);
+    });
+    mending = { start: time, ways };
+    onMending();
   }
 
-  /** Follows the real positions, so scrolling meanwhile doesn't matter. */
-  function sweepBack(seconds: number) {
+  function mend(seconds: number) {
     time += seconds;
-    hinge.lift(seconds);
+    const since = time - mending!.start;
+    hinge.lift(since, seconds);
     let done = true;
     pieces.forEach((piece, i) => {
-      const from = sweep!.poses[i];
-      const progress = clamp((time - sweep!.start - from.delay) / RETURN_TIME, 0, 1);
-      if (progress < 1) done = false;
-      const rect = piece.home?.();
-      if (!rect?.width) {
-        piece.copy.style.opacity = String(1 - progress);
-        return;
-      }
-      const t = ease(progress);
-      piece.x = from.x + (rect.left + rect.width / 2 - from.x) * t;
-      piece.y = from.y + (rect.top + rect.height / 2 - from.y) * t;
-      piece.angle = from.angle * (1 - t);
-      draw(piece);
+      const way = mending!.ways[i];
+      const at = way.findIndex(({ until }) => since < until);
+      if (at !== -1) done = false;
+      const leg = way[at] ?? way[way.length - 1];
+      const began = way[way.indexOf(leg) - 1]?.until ?? 0;
+      const age = Math.min(since, leg.until) - began;
+      const pose = leg.pose(age / (leg.until - began || 1), age);
+      piece.x = pose.x;
+      piece.y = pose.y;
+      piece.angle = pose.angle;
+      draw(piece, pose.width, pose.height);
     });
     return done;
   }
@@ -424,13 +662,13 @@ export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onS
 
   let settledAt = Infinity;
   function tick(now: number) {
-    const seconds = Math.min(1 / 30, (now - before) / 1000);
+    const seconds = clamp((now - before) / 1000, 0, 1 / 30);
     before = now;
-    if (!sweep) {
+    if (!mending) {
       fall(seconds);
       if (settledAt === Infinity && (time > LONGEST_FALL || pieces.every(({ asleep }) => asleep))) settledAt = time;
-      if (time > settledAt + LIE_STILL) startSweep();
-    } else if (sweepBack(seconds)) {
+      if (time > settledAt + LIE_STILL) startMending();
+    } else if (mend(seconds)) {
       restore();
       onDone();
       return;

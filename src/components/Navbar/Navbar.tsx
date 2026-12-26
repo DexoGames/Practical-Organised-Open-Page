@@ -9,7 +9,7 @@ const BRAND_SUFFIXES = ["Games", "Software", "Photos", "Smith"];
 const BRAND_HOLD_TIMES = [8000, 3000, 3000, 3000];
 
 interface NavbarProps {
-  variant?: "home" | "photos";
+  variant?: "home" | "photos" | "cv";
 }
 
 /**
@@ -33,7 +33,7 @@ export function Navbar({ variant = "home" }: NavbarProps) {
     <nav ref={nav} className={styles.navbar} aria-label="Main navigation" data-blast="hinge">
       <a className={styles.brand} href="/#hero" aria-label="Dexo Games home">
         <span data-brand>Dexo.</span>
-        <span className={styles.brandSuffix}>{home ? typedSuffix : "Photos"}</span>
+        <span className={styles.brandSuffix}>{home ? typedSuffix : variant === "cv" ? "Smith" : "Photos"}</span>
       </a>
 
       <div className={styles.tabs}>
