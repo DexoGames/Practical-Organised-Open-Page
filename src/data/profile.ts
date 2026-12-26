@@ -6,7 +6,7 @@ export const PROFILE_DATA: Profile = {
   photo: "/images/profile/headshot.jpeg",
 
   heroBio:
-    "I’m Dexter. I study Software Engineering at the University of Southampton, build web apps and make indie games under Dexo Games.",
+    "Hi, I’m Dexter! I study Software Engineering at the University of Southampton, build web apps and make indie games under Dexo Games.",
 
   facts: [
     {

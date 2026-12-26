@@ -122,7 +122,9 @@
 }
 
 .status {
-    min-height: 1.5em;
+    display: grid;
+    place-items: center;
+    height: 34px; /* the same for every message, so the line above stays put */
     color: var(--app-dim);
     font-size: clamp(11px, 1.7cqw, 14px);
     text-align: center;

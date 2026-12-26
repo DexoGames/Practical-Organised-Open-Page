@@ -1,6 +1,8 @@
 export interface Section {
   id: string;
   label: string;
+  /** The section’s own title, when it says more than the top bar has room for. */
+  heading?: string;
   /** Font Awesome icon, used by the top bar on small screens. */
   icon: string;
   background: string;
@@ -14,7 +16,7 @@ export const SECTIONS = [
   { id: "projects", label: "Projects", icon: "fa-folder-open", background: "var(--red)", ink: "#fff" },
   { id: "games", label: "Indie Games", icon: "fa-gamepad", background: "var(--olive)", ink: "var(--olive-ink)" },
   { id: "photos", label: "Dexo Photos", icon: "fa-camera", background: "var(--teal)", ink: "#fff" },
-  { id: "contact", label: "Contact", icon: "fa-envelope", background: "var(--orange)", ink: "var(--orange-ink)" },
+  { id: "contact", label: "Contact", heading: "Contact Me!", icon: "fa-envelope", background: "var(--orange)", ink: "var(--orange-ink)" },
 ] as const satisfies readonly Section[];
 
 export type SectionId = (typeof SECTIONS)[number]["id"];

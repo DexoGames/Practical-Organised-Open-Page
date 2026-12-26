@@ -10,9 +10,10 @@ interface SectionBandProps {
 
 /** A section's coloured heading strip. It meets the matching tab in the top bar. */
 export function SectionBand({ id, children }: SectionBandProps) {
+  const { label, heading = label } = sectionById(id);
   return (
     <header className={styles.band}>
-      <h2 className={styles.label}>{sectionById(id).label}</h2>
+      <h2 className={styles.label}>{heading}</h2>
       {children}
     </header>
   );
