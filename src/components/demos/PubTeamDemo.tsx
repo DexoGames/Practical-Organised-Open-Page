@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { cx } from "../../lib/cx";
 import { DemoBox } from "./DemoBox";
 import styles from "./PubTeamDemo.module.css";
@@ -47,16 +47,25 @@ const MOODS = [
 const fit = (player: Player, position: string): number =>
   player.plays[0] === position ? 2 : player.plays.includes(position) ? 1 : 0;
 
+const swapped = (squad: Player[], a: Player, b: Player) =>
+  squad.map((player) => (player === a ? b : player === b ? a : player));
+
 const percent = (value: number) => Math.round(Math.min(100, Math.max(6, value)));
 
 /** The tactics screen: change the shape, move people around and see who minds. */
 export default function PubTeamDemo() {
   const [formation, setFormation] = useState("4-3-3");
   const [mentality, setMentality] = useState(2);
-  const [squad, setSquad] = useState(SQUAD);
+  const [lineup, setLineup] = useState(SQUAD);
   const [picked, setPicked] = useState<Player | null>(null);
+  /** Who is being dragged, where to, and whose position they are over. */
+  const [drag, setDrag] = useState<{ player: Player; x: number; y: number; over: Player } | null>(null);
+  const grab = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const justDragged = useRef(false);
 
   const spots = FORMATIONS[formation];
+  // While someone is held over a position, everything shows how it would be with them in it
+  const squad = drag ? swapped(lineup, drag.player, drag.over) : lineup;
   const fits = squad.map((player, i) => fit(player, spots[i][0]));
   const familiarity = fits.reduce((sum, value) => sum + value, 0) / (squad.length * 2);
   const push = mentality - 2;
@@ -76,8 +85,41 @@ export default function PubTeamDemo() {
 
   function press(player: Player) {
     if (!picked) return setPicked(player);
-    setSquad((players) => players.map((other) => (other === picked ? player : other === player ? picked : other)));
+    setLineup(swapped(lineup, picked, player));
     setPicked(null);
+  }
+
+  function hold(event: PointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    const card = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    grab.current = { x: event.clientX - card.left, y: event.clientY - card.top, moved: false };
+    justDragged.current = false;
+  }
+
+  function move(event: PointerEvent<HTMLButtonElement>, player: Player) {
+    if (!grab.current) return;
+    const card = event.currentTarget;
+    const pitch = card.parentElement!.getBoundingClientRect();
+    const roomX = pitch.width - card.offsetWidth, roomY = pitch.height - card.offsetHeight;
+    const left = event.clientX - grab.current.x - pitch.left, top = event.clientY - grab.current.y - pitch.top;
+    const [, homeX, homeY] = spots[lineup.indexOf(player)];
+    if (!grab.current.moved && Math.hypot(left - (homeX * roomX) / 100, top - (homeY * roomY) / 100) < 6) return;
+    grab.current.moved = true;
+    setPicked(null);
+
+    // Over a position once most of the card covers it
+    const over = spots.findIndex(([, x, y]) =>
+      Math.abs((x * roomX) / 100 - left) < card.offsetWidth * 0.6 && Math.abs((y * roomY) / 100 - top) < card.offsetHeight * 0.6);
+    const within = (value: number, room: number) => Math.min(100, Math.max(0, (value / room) * 100));
+    setDrag({ player, x: within(left, roomX), y: within(top, roomY), over: lineup[over] ?? player });
+  }
+
+  function letGo(keep: boolean) {
+    justDragged.current = !!grab.current?.moved;
+    grab.current = null;
+    if (drag && keep) setLineup(squad);
+    setDrag(null);
   }
 
   return (
@@ -97,13 +139,18 @@ export default function PubTeamDemo() {
                 <button
                   key={player.name}
                   type="button"
-                  className={cx(styles.player, picked === player && styles.picked)}
-                  style={{ "--x": x, "--y": y } as CSSProperties}
+                  className={cx(styles.player, picked === player && styles.picked, drag?.player === player && styles.held)}
+                  style={{ "--x": drag?.player === player ? drag.x : x, "--y": drag?.player === player ? drag.y : y } as CSSProperties}
                   aria-pressed={picked === player}
                   aria-label={`${player.name}, ${position}${fits[i] === 0 ? ", out of position" : ""}`}
-                  onClick={() => press(player)}
+                  onPointerDown={hold}
+                  onPointerMove={(event) => move(event, player)}
+                  onPointerUp={() => letGo(true)}
+                  onPointerCancel={() => letGo(false)}
+                  // Letting go of a drag counts as a click too
+                  onClick={() => { if (!justDragged.current) press(player); justDragged.current = false; }}
                 >
-                  <img className={styles.grade} src={`/images/pubteam/rating-${player.grade.toLowerCase()}.webp`} alt="" />
+                  <img className={styles.grade} src={`/images/pubteam/rating-${player.grade.toLowerCase()}.webp`} alt="" draggable={false} />
                   <i className={styles.face} style={{ "--face": `url(/images/pubteam/morale-${MOODS[mood].face}.webp)`, background: MOODS[mood].colour } as CSSProperties} />
                   <b className={styles[`fit${fits[i]}`]}>{position}</b>
                   <span>{player.name}</span>

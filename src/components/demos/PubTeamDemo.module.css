@@ -20,7 +20,8 @@
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 10px;
     height: 100%;
-    padding: clamp(8px, 1.8cqw, 16px);
+    --edge: clamp(8px, 1.8cqw, 16px);
+    padding: calc(var(--edge) + var(--lean, 0px)) calc(var(--edge) + var(--lean-side, 0px)) calc(var(--edge) + var(--lean, 0px)) var(--edge);
 }
 
 .tactics {
@@ -71,6 +72,10 @@
     background: var(--velvet);
     box-shadow: 0 2px 0 #24191773;
     line-height: 1.1;
+    cursor: grab;
+    touch-action: none; /* dragging a player shouldn't scroll the page */
+    user-select: none;
+    -webkit-user-select: none;
     transition: left 0.5s cubic-bezier(0.3, 0, 0.1, 1), top 0.5s cubic-bezier(0.3, 0, 0.1, 1), background 0.15s ease;
 }
 
@@ -81,6 +86,15 @@
 .player.picked {
     background: var(--brass);
     color: #241917;
+}
+
+.player.held {
+    z-index: 1;
+    background: #85404a;
+    box-shadow: 0 8px 0 #2419178c;
+    translate: 0 -4px;
+    cursor: grabbing;
+    transition: none;
 }
 
 .player b {

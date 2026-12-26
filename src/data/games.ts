@@ -110,6 +110,7 @@ const allGames: Game[] = [
     year: "2023",
     image: "/images/games/shot-in-the-dark-cover.webp",
     colours: { background: "#2b2842", ink: "#efedf8", accent: "#d81f3c", accentInk: "#fff" },
+    demo: "shot-in-the-dark",
     tags: ["Unity", "C#"],
     featured: false,
     inDevelopment: false,

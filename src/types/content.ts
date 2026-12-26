@@ -43,7 +43,7 @@ export interface ProjectColours {
 
 /** Projects with a small playable version. The rest show their cover art. */
 export type DemoId =
-  | "sr-code" | "marsupial" | "lyrik" | "apexle" | "versus" | "pub-team" | "foriom";
+  | "sr-code" | "marsupial" | "lyrik" | "apexle" | "versus" | "pub-team" | "foriom" | "shot-in-the-dark";
 
 export interface Game {
   id: string;

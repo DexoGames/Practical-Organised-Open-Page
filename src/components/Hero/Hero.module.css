@@ -5,7 +5,9 @@
     flex-direction: column;
     gap: clamp(16px, 2.8svh, 28px);
     min-height: calc(100svh - var(--bar));
-    padding: clamp(14px, 2.6svh, 26px) var(--gutter) clamp(24px, 4svh, 40px);
+    /* the next section's slope reaches up to 1.5 x --slope into the bottom */
+    --slope: clamp(10px, 1.4vw, 22px);
+    padding: clamp(14px, 2.6svh, 26px) var(--gutter) calc(1.5 * var(--slope) + clamp(16px, 2.4svh, 24px));
     background: var(--orange);
     color: var(--orange-ink);
 }
@@ -141,11 +143,10 @@
         flex: none;
     }
 
-    /* the name starts on top of the photo */
     .intro {
         position: relative;
         z-index: 1;
-        margin-top: -0.6rem;
+        margin-top: 0.35rem;
         align-self: stretch;
     }
 

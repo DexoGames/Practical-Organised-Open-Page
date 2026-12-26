@@ -1,0 +1,77 @@
+.demo.demo {
+    overflow: hidden;
+    background: #1b1f21;
+    color: #a4a9ac;
+    font-family: var(--font-text);
+    font-weight: 400;
+}
+
+.field {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+/* Over the square the line starts from. Touching it draws instead of scrolling. */
+.grip {
+    position: absolute;
+    left: -28px;
+    top: -28px;
+    width: 56px;
+    height: 56px;
+    cursor: grab;
+    touch-action: none;
+}
+
+.grip:active {
+    cursor: grabbing;
+}
+
+.energy {
+    position: absolute;
+    left: 14px;
+    right: 82px;
+    top: 24px;
+    height: 4px;
+    background: #2a2f32;
+    pointer-events: none;
+}
+
+.energy i {
+    display: block;
+    height: 100%;
+    background: #f0a63a;
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.next {
+    position: absolute;
+    right: 12px;
+    top: 9px;
+    min-width: 58px;
+    height: 34px;
+    border: 0;
+    border-radius: 3px;
+    background: #373c3f;
+    color: #dfe3e5;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .next:hover { background: #4a5054; }
+}
+
+.streak,
+.hint {
+    position: absolute;
+    bottom: 1.6cqh;
+    font-size: clamp(0.8rem, 2.7cqh, 1.05rem);
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.streak { left: 14px; }
+.hint { right: 14px; color: #dfe3e5; }
