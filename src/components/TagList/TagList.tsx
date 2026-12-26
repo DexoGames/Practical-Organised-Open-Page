@@ -8,7 +8,7 @@ export function TagList({ tags }: TagListProps) {
   return (
     <div className={styles.tags}>
       {tags.map((tag) => (
-        <span key={tag}>{tag}</span>
+        <span key={tag} className="wonk" data-blast="piece">{tag}</span>
       ))}
     </div>
   );

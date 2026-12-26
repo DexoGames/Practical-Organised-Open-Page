@@ -1,0 +1,112 @@
+.stack {
+    --name: clamp(58px, 9svh, 88px); /* height of a row of names */
+    --body: 340px; /* the least room the last sheet's contents need */
+    /* Every sheet's bottom edge, so they all come unstuck at the same moment */
+    --floor: max(100svh, var(--bar) + var(--rows) * var(--name) + var(--body));
+}
+
+.sheet {
+    --button: var(--project-accent);
+    --button-ink: var(--project-accent-ink);
+    --stuck: calc(var(--bar) + var(--row) * var(--name));
+    position: sticky;
+    top: var(--stuck);
+    display: grid;
+    grid-template: var(--name) minmax(0, 1fr) / minmax(0, 1.45fr) minmax(0, 1fr);
+    height: calc(var(--floor) - var(--stuck));
+    background: var(--project-bg);
+    color: var(--project-ink);
+}
+
+/* The right-hand sheet of a pair has its top left corner cut out, so the
+   left-hand one's name still shows. */
+.second {
+    clip-path: polygon(
+        calc(50% + 3px) 0, 100% 0, 100% 100%, 0 100%,
+        0 calc(var(--name) + 3px), calc(50% - 3px) var(--name)
+    );
+}
+
+.title {
+    grid-column: 1 / -1;
+    font-size: min(calc(var(--name) * 0.62), 3.7vw);
+    white-space: nowrap;
+}
+
+.title button {
+    width: 50%;
+    height: 100%;
+    padding-left: var(--gutter);
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.second .title button {
+    margin-left: 50%;
+    padding-left: clamp(12px, 2.4vw, 34px);
+}
+
+.title button:focus-visible {
+    outline-offset: -6px;
+}
+
+.media {
+    --wx: 6px;
+    --wy: 7px;
+    margin: 6px 0 clamp(20px, 4.4svh, 40px) var(--gutter);
+}
+
+.info {
+    padding: 0 var(--gutter) clamp(20px, 4.4svh, 40px) clamp(24px, 3.2vw, 56px);
+}
+
+@media (max-width: 820px) {
+    .stack {
+        --name: clamp(38px, 5.4svh, 46px);
+        --body: 420px;
+    }
+
+    .sheet {
+        grid-template: var(--name) minmax(0, 1fr) auto / minmax(0, 1fr);
+    }
+
+    .title {
+        font-size: min(1.4rem, 4.7vw);
+    }
+
+    .media {
+        margin: 6px var(--gutter) 0;
+    }
+
+    .info {
+        padding: 14px var(--gutter) 20px;
+    }
+}
+
+/* Too short to pile anything up: just let the sheets follow each other. */
+@media (max-height: 540px), (max-width: 820px) and (max-height: 600px) {
+    .sheet {
+        position: static;
+        height: auto;
+        min-height: calc(var(--name) + var(--body));
+    }
+
+    .second {
+        clip-path: none;
+    }
+
+    .second .title button {
+        margin-left: 0;
+        padding-left: var(--gutter);
+    }
+}
+
+@media (max-width: 820px) and (max-height: 600px) {
+    .sheet {
+        grid-template-rows: var(--name) min(86vw, 320px) auto;
+    }
+}

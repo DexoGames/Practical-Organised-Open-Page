@@ -1,17 +1,21 @@
 import { PROFILE_DATA } from "../../data/profile";
 import { SOCIALS_DATA } from "../../data/socials";
+import { cx } from "../../lib/cx";
 import { Button } from "../Button/Button";
 import styles from "./Hero.module.css";
 
+/** The first screen: a poster with the name as big as it goes, and the CV in four cards. */
 export function Hero() {
   const github = SOCIALS_DATA.find((social) => social.id === "github");
+  const [firstName, lastName] = PROFILE_DATA.name.split(" ");
 
   return (
     <header className={styles.hero} id="hero">
-      <div className={styles.inner}>
-        <img className={styles.avatar} src={PROFILE_DATA.photo} alt="" width={96} height={96} />
+      <div className={styles.poster}>
         <div className={styles.intro}>
-          <h1 className={styles.name}>{PROFILE_DATA.name}</h1>
+          <h1 className={styles.name}>
+            <span className={styles.firstName}>{firstName}</span> <span>{lastName}</span>
+          </h1>
           <p className={styles.role}>{PROFILE_DATA.role}</p>
           <p className={styles.bio}>{PROFILE_DATA.heroBio}</p>
           <div className={styles.actions}>
@@ -19,6 +23,22 @@ export function Hero() {
             {github && <Button href={github.url} variant="secondary">GitHub</Button>}
           </div>
         </div>
+        <img className={cx(styles.photo, "wonk")} src={PROFILE_DATA.photo} alt="" width={903} height={643} />
+      </div>
+
+      <div className={styles.facts}>
+        {PROFILE_DATA.facts.map(({ title, text, href, background, ink }) => (
+          <a
+            key={title}
+            className={cx(styles.fact, "wonk")}
+            href={href}
+            style={{ background, color: ink }}
+            data-blast="piece"
+          >
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </a>
+        ))}
       </div>
     </header>
   );

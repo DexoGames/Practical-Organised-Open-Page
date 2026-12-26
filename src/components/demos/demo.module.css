@@ -1,0 +1,46 @@
+/* The box every demo sits in. Demos size themselves from it with container
+   units, so they fit the carousel, any sheet and a phone. */
+.demo {
+    /* what the dexo.games apps share */
+    --app-bg: #0d0d0d;
+    --app-panel: #171717;
+    --app-panel-2: #202020;
+    --app-bone: #ece6db;
+    --app-dim: #8f897c;
+    --app-faint: #6f6a5f;
+    --app-line: rgba(236, 230, 219, 0.1);
+    --app-line-strong: rgba(236, 230, 219, 0.22);
+
+    container-type: size;
+    position: absolute;
+    inset: 0;
+    background: var(--app-bg);
+    color: var(--app-bone);
+    font-family: var(--font-app-mono);
+    font-size: 13px;
+    line-height: 1.35;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* :where keeps these weaker than each demo's own styles */
+:where(.demo) :where(button, input, textarea, select) {
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+}
+
+.demo :where(button) {
+    cursor: pointer;
+}
+
+.demo :where(button:disabled) {
+    cursor: default;
+}
+
+/* phones zoom the page when a smaller field gets focus */
+@media (max-width: 820px) {
+    .demo :is(input, textarea, select) {
+        font-size: 16px;
+    }
+}

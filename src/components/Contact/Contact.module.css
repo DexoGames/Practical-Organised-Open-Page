@@ -1,59 +1,26 @@
-.contact {
-    width: 100%;
-    background: var(--orange);
-    color: var(--orange-ink);
-    scroll-margin-top: 56px;
-    border-top: 2px solid var(--black);
-}
-
 .inner {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 72px 40px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-}
-
-.heading {
-    font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
-    line-height: 0.9;
-    letter-spacing: 0.005em;
-    font-size: clamp(2.4rem, 7vw, 5.5rem);
-    max-width: 16ch;
-}
-
-.actions {
-    margin: 6px 0 4px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    padding: 6px var(--gutter) 48px;
 }
 
 .emailBtn {
+    --wx: 5px;
+    --wy: 6px;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 14px 24px;
+    gap: 11px;
+    min-height: 56px;
+    padding: 10px 27px;
     background: var(--black);
     color: var(--cream);
-    border: 2px solid var(--black);
-    text-decoration: none;
-    font-family: var(--font-mono);
     font-weight: 700;
-    font-size: 0.85rem;
-    letter-spacing: 0.04em;
-    transition: background 0.15s ease, color 0.15s ease;
-    word-break: break-all;
+    text-decoration: none;
+    transition: background 0.15s ease, clip-path 0.2s ease;
 }
 
 .emailBtn:hover {
-    background: transparent;
-    color: var(--orange-ink);
-}
-
-@media (max-width: 768px) {
-    .inner {
-        padding: 52px 18px;
-    }
+    background: var(--black-soft);
 }

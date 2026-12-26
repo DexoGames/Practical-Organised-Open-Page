@@ -1,0 +1,14 @@
+.media {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* absolutely positioned so it never dictates the box's height */
+.cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

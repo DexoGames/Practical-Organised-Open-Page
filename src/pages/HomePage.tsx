@@ -7,10 +7,13 @@ import { Navbar } from "../components/Navbar/Navbar";
 import { Hero } from "../components/Hero/Hero";
 import { FeaturedSlider } from "../components/FeaturedSlider/FeaturedSlider";
 import { About } from "../components/About/About";
-import { ProjectsList } from "../components/ProjectsList/ProjectsList";
+import { ProjectStack } from "../components/ProjectStack/ProjectStack";
 import { PhotosStrip } from "../components/PhotosStrip/PhotosStrip";
 import { Contact } from "../components/Contact/Contact";
 import { Footer } from "../components/Footer/Footer";
+
+const gameCards = GAMES_DATA.map(gameToCard);
+const projectCards = PROJECTS_DATA.map(projectToCard);
 
 export function HomePage() {
   const location = useLocation();
@@ -23,9 +26,6 @@ export function HomePage() {
     }
   }, [location.hash]);
 
-  const gameCards = GAMES_DATA.map(gameToCard);
-  const projectCards = PROJECTS_DATA.map(projectToCard);
-
   return (
     <>
       <Navbar variant="home" />
@@ -33,18 +33,8 @@ export function HomePage() {
         <Hero />
         <FeaturedSlider />
         <About />
-        <ProjectsList
-          id="projects"
-          icon="fa-folder-open"
-          label="Projects"
-          cards={projectCards}
-        />
-        <ProjectsList
-          id="games"
-          icon="fa-gamepad"
-          label="Indie Games"
-          cards={gameCards}
-        />
+        <ProjectStack id="projects" cards={projectCards} />
+        <ProjectStack id="games" cards={gameCards} />
         <PhotosStrip />
         <Contact />
       </main>

@@ -8,10 +8,36 @@ export const PROFILE_DATA: Profile = {
   heroBio:
     "I’m Dexter. I study Software Engineering at the University of Southampton, build web apps and make indie games under Dexo Games.",
 
-  education:
-    "MEng Software Engineering, expected 2028. I’ve achieved a First in both years so far (75% and 74%).",
-  internship:
-    "Spring intern, May 2023. I wrote a Python program to organise employee data and generate reports.",
+  facts: [
+    {
+      title: "University of Southampton",
+      text: "MEng Software Engineering, expected 2028. First in both years so far (75% and 74%).",
+      href: "#about",
+      background: "var(--red)",
+      ink: "#fff",
+    },
+    {
+      title: "Cisco",
+      text: "Spring intern, May 2023. Wrote a Python program to organise employee data.",
+      href: "#about",
+      background: "var(--teal)",
+      ink: "#fff",
+    },
+    {
+      title: "Games",
+      text: "Shipped mobile games to iOS and Android. Now making Pub Team Manager.",
+      href: "#games",
+      background: "var(--black)",
+      ink: "var(--bone)",
+    },
+    {
+      title: "Game jams",
+      text: "Won the Southampton Players’ Choice Award at Global Game Jam 2026.",
+      href: "#featured",
+      background: "var(--yellow)",
+      ink: "var(--yellow-ink)",
+    },
+  ],
 
   experienceDetails: [
     {

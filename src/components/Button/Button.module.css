@@ -1,39 +1,28 @@
 .btn {
+    --wx: 3px;
+    --wy: 3.5px;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 22px;
-    font-family: var(--font-mono);
+    padding: 12px 24px;
+    font-size: 0.86rem;
     font-weight: 700;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     text-decoration: none;
     cursor: pointer;
-    border: 2px solid transparent;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease, clip-path 0.2s ease;
 }
 
+/* Buttons take a project's colours when they sit on its sheet. */
 .primary {
-    background: var(--orange);
-    color: var(--orange-ink);
-    border-color: var(--orange);
+    background: var(--button, var(--orange));
+    color: var(--button-ink, var(--orange-ink));
 }
 
-.primary:hover {
-    background: var(--orange-deep);
-    border-color: var(--orange-deep);
-}
-
-/* inherits the surrounding text colour so it works on cream or black */
 .secondary {
-    background: transparent;
-    color: currentColor;
-    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    color: inherit;
 }
 
-.secondary:hover {
-    background: var(--orange);
-    color: var(--orange-ink);
-    border-color: var(--orange);
+@media (hover: hover) {
+    .primary:hover { background: color-mix(in srgb, var(--button, var(--orange)) 86%, #000); }
+    .secondary:hover { background: color-mix(in srgb, currentColor 28%, transparent); }
 }

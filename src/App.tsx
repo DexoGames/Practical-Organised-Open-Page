@@ -8,7 +8,7 @@ export function App() {
     <>
       {/* Everything except the bomb lives in the wrapper so the bomb can shake
           and explode the page without blowing up itself. */}
-      <div id="pageWrapper" className="page-wrapper">
+      <div id="pageWrapper">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/photos" element={<PhotosPage />} />

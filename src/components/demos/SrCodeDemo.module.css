@@ -1,0 +1,167 @@
+.demo.demo {
+    background: #f0ede6;
+    color: #14130f;
+}
+
+.page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(100cqh - 74px, 56cqw);
+    align-content: center;
+    align-items: center;
+    gap: clamp(14px, 3cqw, 34px);
+    height: 100%;
+    padding: 18px clamp(14px, 3cqw, 32px);
+}
+
+.label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.label span {
+    font-weight: 400;
+    text-transform: none;
+    color: #6b6657;
+}
+
+/* as tall as the code beside it */
+.controls {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+
+.message {
+    display: flex;
+    flex: 1 1 60px;
+    flex-direction: column;
+}
+
+.message textarea {
+    display: block;
+    flex: 1;
+    min-height: 40px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #14130f;
+    background: transparent;
+    resize: none;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.message textarea:focus-visible {
+    outline: 3px solid #ff5a36;
+    outline-offset: 0;
+}
+
+.language {
+    margin-top: 18px;
+}
+
+.styles {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.styles button {
+    display: grid;
+    align-content: center;
+    min-height: clamp(0px, 17cqh, 92px);
+    justify-items: center;
+    gap: 7px;
+    padding: clamp(8px, 2.4cqh, 14px) 2px clamp(6px, 1.8cqh, 10px);
+    border: 1px solid #cfcabd;
+    background: transparent;
+    font-size: clamp(7px, 1.32cqw, 11px);
+    font-weight: 700;
+}
+
+.styles svg {
+    width: clamp(24px, 5.4cqw, 42px);
+}
+
+.styles button:hover {
+    border-color: #14130f;
+}
+
+.styles [aria-pressed="true"] {
+    border-color: #14130f;
+    box-shadow: inset 0 0 0 1px #14130f;
+    background: #f16c38;
+}
+
+.code {
+    aspect-ratio: 1;
+    border: 2px solid #14130f;
+    background: #fff;
+}
+
+.code svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@container (max-width: 560px) {
+    .message,
+    .language,
+    .result .label {
+        display: none;
+    }
+
+    .page {
+        grid-template-columns: minmax(0, 1fr) min(100cqh - 24px, 54cqw);
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .styles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .styles button {
+        gap: 3px;
+        padding: 5px 0;
+        /* too narrow for the names, which screen readers still get */
+        font-size: 0;
+    }
+
+    .styles button:hover {
+        border-color: #cfcabd;
+    }
+}
+
+/* Room to stack: the code goes on top, as big as it can be */
+@container (max-width: 560px) and (max-aspect-ratio: 1/1) {
+    .page {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: center;
+    }
+
+    .controls {
+        flex: none;
+    }
+
+    .styles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .styles button {
+        font-size: 10px;
+        letter-spacing: -0.02em;
+    }
+
+    .result {
+        width: min(100%, 100cqh - 158px);
+    }
+}

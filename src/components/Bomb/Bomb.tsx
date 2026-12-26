@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { cx } from "../../lib/cx";
 import { BombArt } from "./BombArt";
 import { BombBurst } from "./BombBurst";
 import styles from "./Bomb.module.css";
 
 const START_TIME = 60;
-const BLAST_DURATION = 1900;
+const SHAKES_FROM = 5;
 type Phase = "armed" | "defused" | "bursting" | "spent";
 
 function countdownEnd() {
@@ -33,56 +33,18 @@ function clearCountdown() {
   }
 }
 
-function tossPagePieces(wrapper: HTMLElement) {
-  const pieces = wrapper.querySelectorAll<HTMLElement>("h1, h2, h3, p, img, a, button, li");
-  const visible = Array.from(pieces).filter((piece) => {
-    if (piece.closest("[inert]") || piece.parentElement?.closest("a, button, li")) return false;
-    const rect = piece.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight
-      && rect.right > 0 && rect.left < innerWidth;
-  });
-
-  return visible.slice(0, 45).map((piece) => {
-    const rect = piece.getBoundingClientRect();
-    const angle = Math.atan2(rect.top + rect.height / 2 - innerHeight, rect.left + rect.width / 2 - innerWidth);
-    const distance = 85 + Math.random() * 180;
-    const x = Math.round(Math.cos(angle) * distance);
-    const y = Math.round(Math.sin(angle) * distance);
-    const tilt = Math.round((Math.random() - 0.5) * 46);
-
-    return piece.animate([
-      { translate: "0 0", rotate: "0deg" },
-      { translate: `${x}px ${y}px`, rotate: `${tilt}deg`, offset: 0.3 },
-      { translate: `${-x * 0.06}px ${-y * 0.06}px`, rotate: `${-tilt * 0.08}deg`, offset: 0.82 },
-      { translate: "0 0", rotate: "0deg" },
-    ], { duration: 1060 + Math.random() * 250, easing: "ease-out" });
-  });
-}
-
 export function Bomb() {
   const [seconds, setSeconds] = useState(START_TIME);
   const [phase, setPhase] = useState<Phase>("armed");
   const critical = phase === "armed" && seconds <= 10;
-  const shaking = critical && seconds <= 5;
+  const shake = critical ? Math.max(0, SHAKES_FROM + 1 - seconds) : 0;
+  const finish = useCallback(() => setPhase("spent"), []);
 
   useEffect(() => {
-    if (phase === "spent") return;
+    if (phase === "spent" || phase === "bursting") return;
     if (phase === "defused") {
       const rearm = window.setTimeout(() => setPhase("armed"), 1000);
       return () => window.clearTimeout(rearm);
-    }
-
-    if (phase === "bursting") {
-      const wrapper = document.getElementById("pageWrapper")!;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const animations = reducedMotion ? [] : tossPagePieces(wrapper);
-      const settle = window.setTimeout(() => setPhase("spent"), BLAST_DURATION);
-      return () => {
-        window.clearTimeout(settle);
-        for (const animation of animations) {
-          animation.cancel();
-        }
-      };
     }
 
     const end = countdownEnd();
@@ -99,12 +61,17 @@ export function Bomb() {
     return () => window.clearInterval(interval);
   }, [phase]);
 
+  // The page trembles harder with every second that passes
   useEffect(() => {
-    if (!shaking) return;
+    if (!shake) return;
     const wrapper = document.getElementById("pageWrapper")!;
     wrapper.classList.add("shake");
-    return () => wrapper.classList.remove("shake");
-  }, [shaking]);
+    wrapper.style.setProperty("--shake", `${shake * 1.3}px`);
+    return () => {
+      wrapper.classList.remove("shake");
+      wrapper.style.removeProperty("--shake");
+    };
+  }, [shake]);
 
   function defuse() {
     if (phase !== "armed") return;
@@ -114,7 +81,7 @@ export function Bomb() {
   }
 
   if (phase === "spent") return null;
-  if (phase === "bursting") return <BombBurst />;
+  if (phase === "bursting") return <BombBurst onDone={finish} />;
 
   const defused = phase === "defused";
   return (

@@ -1,0 +1,61 @@
+.photo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: ew-resize;
+    /* sideways drags move the line, up and down still scrolls the page */
+    touch-action: pan-y;
+}
+
+.photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+}
+
+.photo .after {
+    clip-path: inset(0 0 0 var(--split));
+}
+
+.before,
+.film {
+    position: absolute;
+    bottom: 12px;
+    padding: 5px 11px;
+    background: rgb(20 23 15 / 72%);
+    color: #eef0e2;
+    font-family: var(--font-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.before { left: 12px; }
+.film { right: 12px; }
+
+.line {
+    position: absolute;
+    left: var(--split);
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    margin-left: -1.5px;
+    background: #fff;
+    outline: none;
+}
+
+.line svg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    translate: -50% -50%;
+    background: #fff;
+    color: #1e2c17;
+}
+
+.line:focus-visible svg {
+    outline: 3px solid #e6ab42;
+}

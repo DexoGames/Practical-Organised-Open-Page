@@ -1,8 +1,10 @@
 import type { SkillsData } from "../types/content";
 
-export const SKILLS_DATA: SkillsData = {
-  languages: {
+export const SKILLS_DATA: SkillsData = [
+  {
     title: "Languages",
+    background: "var(--teal)",
+    ink: "#fff",
     skills: [
       "C#",
       "Java",
@@ -17,8 +19,10 @@ export const SKILLS_DATA: SkillsData = {
       "GDScript",
     ],
   },
-  software: {
+  {
     title: "Tools and frameworks",
+    background: "var(--yellow)",
+    ink: "var(--yellow-ink)",
     skills: [
       "React",
       "Vite",
@@ -36,8 +40,10 @@ export const SKILLS_DATA: SkillsData = {
       "SPIN / Promela",
     ],
   },
-  other: {
+  {
     title: "Engineering",
+    background: "var(--olive)",
+    ink: "var(--olive-ink)",
     skills: [
       "Algorithms and data structures",
       "Relational modelling",
@@ -52,4 +58,4 @@ export const SKILLS_DATA: SkillsData = {
       "Graphic Design",
     ],
   },
-};
+];

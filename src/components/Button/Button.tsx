@@ -23,7 +23,7 @@ export function Button({
   return (
     <a
       href={href}
-      className={cx(styles.btn, styles[variant])}
+      className={cx(styles.btn, "wonk", styles[variant])}
       {...externalProps}
     >
       {children}

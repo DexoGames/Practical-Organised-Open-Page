@@ -1,77 +1,151 @@
 .hero {
-    background-color: var(--cream);
-    background-image:
-        linear-gradient(var(--line-on-cream) 1px, transparent 1px),
-        linear-gradient(90deg, var(--line-on-cream) 1px, transparent 1px);
-    background-size: 28px 28px;
-    color: var(--ink);
-    padding-top: 56px;
+    --button: var(--orange-ink);
+    --button-ink: var(--cream);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 2.8svh, 28px);
+    min-height: calc(100svh - var(--bar));
+    padding: clamp(14px, 2.6svh, 26px) var(--gutter) clamp(24px, 4svh, 40px);
+    background: var(--orange);
+    color: var(--orange-ink);
 }
 
-.inner {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: clamp(38px, 7vw, 88px) clamp(18px, 5vw, 40px);
+.poster {
+    flex: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: clamp(12px, 4vw, 48px);
-    align-items: start;
-}
-
-.avatar {
-    grid-column: 2;
-    grid-row: 1;
-    width: clamp(80px, 18vw, 192px);
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border: 2px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--orange);
+    grid-template-columns: minmax(0, 1fr) 34vw;
+    gap: 24px;
 }
 
 .intro {
-    grid-column: 1;
-    grid-row: 1;
+    align-self: center;
 }
 
+/* Sized by the window's height too, so the whole poster fits on one screen */
 .name {
-    font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
-    line-height: 0.95;
-    font-size: clamp(2.4rem, 7vw, 6.5rem);
-    margin-bottom: 16px;
+    margin-left: -0.03em;
+    font-size: clamp(4.4rem, min(15vw, 24.5svh), 17rem);
+    line-height: 0.97;
+}
+
+.name span {
+    display: block;
+    width: fit-content;
+}
+
+.firstName {
+    color: var(--cream);
 }
 
 .role {
+    margin-top: clamp(4px, 1.4svh, 14px);
+    font-size: 1.25rem;
     font-weight: 700;
-    font-size: clamp(1rem, 2vw, 1.25rem);
 }
 
 .bio {
-    margin-top: 10px;
-    max-width: 59ch;
-    color: var(--ink-dim);
+    max-width: 48ch;
+    margin-top: 4px;
 }
 
 .actions {
     display: flex;
-    gap: 12px;
     flex-wrap: wrap;
-    margin-top: 22px;
+    gap: 12px;
+    margin-top: clamp(12px, 2.2svh, 22px);
 }
 
-@media (max-width: 560px) {
-    .avatar {
-        grid-column: 1;
+.photo {
+    --wx: 8px;
+    --wy: 9px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    /* the picture fills whatever height the words need, never the other way round */
+    contain: size;
+    object-fit: cover;
+    object-position: 42% 50%;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1.1fr 1.05fr;
+    gap: 8px;
+}
+
+.fact {
+    --wx: 4px;
+    --wy: 6px;
+    padding: 20px 22px 18px;
+    text-decoration: none;
+    transition: clip-path 0.2s ease, translate 0.25s ease;
+}
+
+.fact h2 {
+    margin-bottom: 6px;
+    font-size: clamp(1.15rem, 1.5vw, 1.5rem);
+}
+
+.fact p {
+    font-size: clamp(0.84rem, 0.95vw, 0.98rem);
+    line-height: 1.42;
+}
+
+@media (hover: hover) {
+    .fact:hover { translate: 0 -5px; }
+}
+
+/* a narrow, tall photo: keep the face in it */
+@media (max-width: 940px) and (min-width: 621px) {
+    .photo { object-position: 62% 50%; }
+}
+
+@media (max-width: 940px) {
+    .facts {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 620px) {
+    .hero {
+        min-height: 0;
     }
 
+    .poster {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 0;
+    }
+
+    .photo {
+        height: min(96vw, 46svh);
+        flex: none;
+    }
+
+    /* the name starts on top of the photo */
     .intro {
-        grid-row: 2;
+        position: relative;
+        z-index: 1;
+        margin-top: -0.6rem;
+        align-self: stretch;
     }
 
-    .inner {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: 24px;
+    .name {
+        font-size: min(24vw, 8rem);
+        line-height: 0.92;
+    }
+
+    .role {
+        font-size: 1.1rem;
+    }
+
+    .fact {
+        padding: 13px 13px 12px;
+    }
+
+    .fact p {
+        font-size: 0.8rem;
+        line-height: 1.35;
     }
 }

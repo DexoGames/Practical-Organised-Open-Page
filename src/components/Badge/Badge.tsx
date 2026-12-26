@@ -7,12 +7,10 @@ interface BadgeProps {
   badge?: BadgeData;
   /** Shows the default "In Development" badge when no custom badge is set. */
   inDevelopment?: boolean;
-  /** Extra class for context-specific overrides (e.g. featured card). */
-  className?: string;
 }
 
 /** The orange dev/award pill. Renders nothing when there's nothing to show. */
-export function Badge({ badge, inDevelopment, className }: BadgeProps) {
+export function Badge({ badge, inDevelopment }: BadgeProps) {
   let icon: string;
   let text: string;
   let isAward = false;
@@ -32,9 +30,10 @@ export function Badge({ badge, inDevelopment, className }: BadgeProps) {
     <span
       className={cx(
         styles.devBadge,
+        "wonk",
         isAward && styles.award,
-        className,
       )}
+      data-blast="piece"
     >
       <i className={`fas ${icon}`}></i> {text}
     </span>

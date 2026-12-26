@@ -5,14 +5,9 @@
 }
 
 .tags span {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 4px 9px;
-    border: 1px solid currentColor;
-    color: currentColor;
-    opacity: 0.85;
+    padding: 4px 11px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: 0.72rem;
+    font-weight: 600;
     white-space: nowrap;
 }

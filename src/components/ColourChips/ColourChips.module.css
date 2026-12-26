@@ -1,0 +1,31 @@
+.chips {
+    display: flex;
+    flex: 0 1 500px;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+}
+
+.chip {
+    --wx: 4px;
+    --wy: 5px;
+    flex: 0 1 66px;
+    height: clamp(38px, 6svh, 54px);
+    border: 0;
+    background: linear-gradient(104deg, var(--project-bg) 58%, var(--project-accent) 58.5%);
+    cursor: pointer;
+    transition: clip-path 0.2s ease, translate 0.25s ease;
+}
+
+.current {
+    translate: 0 -7px;
+}
+
+@media (hover: hover) {
+    .chip:hover { translate: 0 -4px; }
+    .current:hover { translate: 0 -7px; }
+}
+
+@media (max-width: 820px) {
+    .chips { gap: 3px; }
+}

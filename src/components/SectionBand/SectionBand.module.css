@@ -1,0 +1,13 @@
+.band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    height: clamp(74px, 13svh, 122px);
+    padding-inline: var(--gutter);
+}
+
+.label {
+    flex: none;
+    font-size: clamp(1.9rem, 3.6vw, 3.6rem);
+}

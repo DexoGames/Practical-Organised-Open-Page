@@ -1,7 +1,8 @@
 import { PHOTOS_DATA } from "../../data/photos";
+import { cx } from "../../lib/cx";
 import { placeholderOnError, thumbnailFor } from "../../lib/image";
 import { Button } from "../Button/Button";
-import { SectionHeader } from "../SectionHeader/SectionHeader";
+import { SectionBand, sectionColours } from "../SectionBand/SectionBand";
 import styles from "./PhotosStrip.module.css";
 
 export function PhotosStrip() {
@@ -10,8 +11,8 @@ export function PhotosStrip() {
   const photos = [...featured, ...featured];
 
   return (
-    <section id="photos" className={styles.photos}>
-      <SectionHeader icon="fa-camera" label="Dexo Photos" tone="black" />
+    <section id="photos" className={cx("joint", styles.photos)} style={sectionColours("photos")}>
+      <SectionBand id="photos" />
 
       <div className={styles.scrollWrapper}>
         <div className={styles.scrollTrack}>

@@ -1,0 +1,170 @@
+.demo.demo {
+    --graph-top: clamp(84px, 27cqh, 150px);
+    overflow: hidden;
+    background: #020607;
+    color: #0c1112;
+    font-family: "Oswald", "Avenir Next Condensed", "Arial Narrow", var(--font-text);
+}
+
+.blocks {
+    position: absolute;
+    top: clamp(8px, 2.4cqh, 16px);
+    left: clamp(8px, 2cqw, 16px);
+    display: flex;
+    gap: clamp(5px, 1.2cqw, 10px);
+}
+
+.blocks button {
+    min-width: clamp(56px, 12.5cqw, 96px);
+    padding: clamp(4px, 1.3cqh, 9px) 8px;
+    border: 0;
+    border-radius: 2px;
+    background: #f4f6f6;
+    font-size: clamp(11px, 2.1cqw, 16px);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.blocks button:hover:not(:disabled) {
+    background: #cfdcdd;
+}
+
+.blocks button:disabled {
+    opacity: 0.45;
+}
+
+.formula {
+    position: absolute;
+    z-index: 2;
+    top: clamp(44px, 14cqh, 76px);
+    left: clamp(8px, 2cqw, 16px);
+    display: flex;
+    align-items: center;
+    gap: clamp(3px, 0.9cqw, 7px);
+    padding: 4px;
+    border: 2px solid #f4f6f6;
+    border-radius: 3px;
+    outline: 1px solid #0c1112;
+    outline-offset: -4px;
+    background: #f4f6f6;
+    font-family: "Avenir Next", var(--font-text);
+    font-size: clamp(12px, 2.4cqw, 18px);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.formula > :first-child {
+    padding-left: 5px;
+}
+
+.wobble {
+    padding: 2px 7px;
+    border: 1.5px solid #0c1112;
+    border-radius: 3px;
+}
+
+.term {
+    display: flex;
+    align-items: center;
+    gap: clamp(3px, 0.9cqw, 7px);
+}
+
+.number {
+    display: flex;
+    align-items: center;
+    border-radius: 3px;
+    background: #dde3e4;
+}
+
+.number b {
+    min-width: 1em;
+    text-align: center;
+}
+
+.number button {
+    width: clamp(20px, 3.4cqw, 28px);
+    height: clamp(26px, 4cqw, 32px);
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.number button:hover {
+    background: #c5cfd1;
+}
+
+.move,
+.next {
+    align-self: stretch;
+    padding: 0 clamp(8px, 1.6cqw, 14px);
+    border: 0;
+    border-radius: 3px;
+    background: #a30b0f;
+    color: #fff;
+    font-size: 0.9em;
+}
+
+.move { min-height: 30px; }
+.move:hover { background: #c4141a; }
+.next { min-height: 30px; background: #1d7a4a; }
+
+.graph,
+.world {
+    position: absolute;
+    top: var(--graph-top);
+    left: 0;
+    width: 100%;
+    height: calc(100% - var(--graph-top));
+}
+
+.graph {
+    background: #0b2c36;
+}
+
+.grid {
+    stroke: #7fb2b0;
+    stroke-width: 1;
+    opacity: 0.55;
+}
+
+.grid path {
+    vector-effect: non-scaling-stroke;
+}
+
+.grid .axis {
+    stroke: #fff;
+    stroke-width: 1.5;
+}
+
+.wall {
+    fill: #020607;
+}
+
+.world {
+    pointer-events: none;
+    color: #cfe2e2;
+    font-family: Arial, sans-serif;
+}
+
+.world small {
+    position: absolute;
+    top: calc(50% + 4px);
+    translate: -50% 0;
+    font-size: clamp(9px, 1.5cqw, 12px);
+}
+
+.world i {
+    position: absolute;
+    width: clamp(10px, 2cqw, 15px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+}
+
+.trail { background: #cf0f35; }
+.ball { background: #fff; }
+
+.ball[data-crashed] {
+    background: #ff4d5e;
+    box-shadow: 0 0 0 6px #ff4d5e55;
+}

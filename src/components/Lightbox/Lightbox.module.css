@@ -43,10 +43,6 @@
     text-align: center;
     color: var(--bone);
     margin-top: 16px;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
 }
 
 .nav {

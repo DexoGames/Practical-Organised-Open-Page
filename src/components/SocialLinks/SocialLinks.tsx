@@ -8,6 +8,7 @@ export function SocialLinks() {
       {SOCIALS_DATA.map((social) => (
         <a
           key={social.id}
+          className="wonk"
           href={social.url}
           target="_blank"
           rel="noopener noreferrer"

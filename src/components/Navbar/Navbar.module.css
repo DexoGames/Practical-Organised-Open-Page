@@ -1,67 +1,194 @@
 .navbar {
-    position: fixed;
-    inset: 0 0 auto;
+    --tab-inset: 28px; /* from a tab's edge to its label */
+    --tab-gap: 14px; /* from a docked label to the next tab */
+    --slant: 14px;
+    --icons-only: 0;
+    /* sticky, not fixed: the page shakes with a transform, which would tear a
+       fixed bar off the top of the screen */
+    position: sticky;
+    top: 0;
     z-index: 1000;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 0 clamp(12px, 4vw, 40px);
+    height: var(--bar);
     background: var(--black);
     color: var(--bone);
-    border-bottom: 2px solid var(--orange);
+    font-family: var(--font-display);
+    font-weight: 900;
+    letter-spacing: -0.02em;
 }
 
 .brand {
-    flex-shrink: 0;
-    font-family: var(--font-display);
-    font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+    position: absolute;
+    left: clamp(10px, 2.8vw, 40px);
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
     color: var(--bone);
     text-decoration: none;
     white-space: nowrap;
 }
 
 .brandSuffix {
-    display: inline-block;
-    min-width: 5.2em;
+    min-width: 5.4em;
     color: var(--orange);
 }
 
-.links {
-    display: flex;
-    list-style: none;
-    gap: clamp(8px, 2.4vw, 28px);
-}
-
-.links a {
-    display: block;
-    padding: 8px 0;
-    color: var(--bone);
-    font-size: clamp(0.7rem, 2.4vw, 0.875rem);
-    text-decoration: none;
-}
-
-.links a:hover,
 .brand:hover {
     color: var(--orange);
 }
 
-@media (max-width: 420px) {
+.tabs {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.tab,
+.cover {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    padding-left: var(--tab-inset);
+    text-decoration: none;
+    visibility: hidden;
+    pointer-events: auto;
+}
+
+/* Black on black, so it needs no slope. On phones it hides the typed word. */
+.tab:first-child {
+    clip-path: none;
+}
+
+.navbar[data-ready] .tab {
+    visibility: visible;
+}
+
+.navbar[data-ready] .cover {
+    background: var(--black);
+}
+
+.cover:not(.navbar[data-ready] *) {
+    clip-path: none;
+}
+
+.waiting {
+    display: flex;
+    justify-content: flex-end;
+    height: 100%;
+    padding-right: clamp(8px, 2.6vw, 38px);
+}
+
+.waiting a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-inline: clamp(8px, 1vw, 15px);
+    color: var(--bone);
+    text-decoration: none;
+    pointer-events: auto;
+}
+
+.mark {
+    display: flex;
+    align-items: center;
+    flex: none;
+    font-size: clamp(0.98rem, 1.3vw, 1.2rem);
+    white-space: nowrap;
+}
+
+.mark i {
+    display: none;
+}
+
+.mark > span {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    padding-block: 3px;
+    transition: background-size 0.2s ease;
+}
+
+@media (hover: hover) {
+    :is(.tab, .waiting a):hover .mark > span {
+        background-size: 100% 2px;
+    }
+}
+
+.tab:focus-visible,
+.waiting a:focus-visible {
+    outline: none;
+}
+
+.focused {
+    outline: 3px solid currentColor;
+    outline-offset: 5px;
+}
+
+/* Small screens: each tab is an icon with its label beside it. While it waits
+   only the icon shows, and once the next tab docks it covers the label. */
+@media (max-width: 940px) {
     .navbar {
-        gap: 8px;
-        padding-inline: 8px;
+        --icons-only: 1;
+        --tab-inset: 15px;
+        --tab-gap: 2px;
+        --slant: 9px;
     }
 
-    .brand {
-        font-size: 0.75rem;
+    .mark {
+        font-size: 1.12rem;
     }
 
-    .links {
-        gap: 5px;
+    .mark i {
+        display: block;
+        width: 22px;
+        margin-right: 10px;
+        font-size: 1rem;
+        text-align: center;
     }
 
-    .links a {
-        font-size: 0.625rem;
+    .waiting {
+        padding-right: 4px;
     }
+
+    .waiting a {
+        padding-inline: clamp(3px, 1.3vw, 12px);
+    }
+
+    .waiting .mark {
+        width: 22px;
+    }
+
+    .waiting .mark > span {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar { --tab-inset: 12px; }
+    .mark { font-size: 1.06rem; }
+    .mark i { width: 20px; margin-right: 9px; }
+    .waiting .mark { width: 20px; }
+}
+
+@media (max-width: 380px) {
+    .navbar { --tab-inset: 11px; }
+    .mark { font-size: 0.96rem; }
+    .mark i { width: 18px; margin-right: 8px; }
+    .waiting .mark { width: 18px; }
+    .waiting a { padding-inline: 3px; }
+}
+
+@media (max-width: 350px) {
+    .navbar { --tab-inset: 9px; --tab-gap: 1px; }
+    .brand { left: 8px; font-size: 0.9rem; }
+    .mark { font-size: 0.84rem; }
+    .mark i { width: 16px; margin-right: 7px; font-size: 0.86rem; }
+    .waiting { padding-right: 2px; }
+    .waiting .mark { width: 16px; }
+    .waiting a { padding-inline: 2px; }
 }

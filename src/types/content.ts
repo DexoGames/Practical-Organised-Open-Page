@@ -30,6 +30,19 @@ export interface ProjectScreenshot {
   background: string;
 }
 
+/** A project's own colours, used for its sheet, buttons and colour chip. */
+export interface ProjectColours {
+  background: string;
+  ink: string;
+  accent: string;
+  /** Text on the accent colour. */
+  accentInk: string;
+}
+
+/** Projects with a small playable version. The rest show their cover art. */
+export type DemoId =
+  | "sr-code" | "marsupial" | "lyrik" | "apexle" | "versus" | "pub-team" | "foriom";
+
 export interface Game {
   id: string;
   hidden?: boolean;
@@ -42,6 +55,8 @@ export interface Game {
   screenshot?: ProjectScreenshot;
   /** Controls object-position when the cover image is cropped. Defaults to "center". */
   imageFocus?: ImageFocus;
+  colours: ProjectColours;
+  demo?: DemoId;
   tags: string[];
   featured?: boolean;
   featuredOrder?: number;
@@ -59,6 +74,8 @@ export interface Project {
   screenshot?: ProjectScreenshot;
   /** Controls object-position when the cover image is cropped. Defaults to "center". */
   imageFocus?: ImageFocus;
+  colours: ProjectColours;
+  demo?: DemoId;
   tags: string[];
   featured?: boolean;
   featuredOrder?: number;
@@ -86,8 +103,8 @@ export interface Profile {
   role: string;
   photo: string;
   heroBio: string;
-  education: string;
-  internship: string;
+  /** The short version of the CV, shown on the first screen. */
+  facts: { title: string; text: string; href: string; background: string; ink: string }[];
   experienceDetails: { title: string; text: string }[];
   email: string;
   footerYear: number;
@@ -95,11 +112,12 @@ export interface Profile {
 
 export interface SkillCategory {
   title: string;
+  background: string;
+  ink: string;
   skills: string[];
 }
 
-/** Keyed by category id (languages, software, other, ...). */
-export type SkillsData = Record<string, SkillCategory>;
+export type SkillsData = SkillCategory[];
 
 export interface Social {
   id: string;

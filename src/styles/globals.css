@@ -1,28 +1,40 @@
 :root {
     /* --- single fixed palette --- */
-    --orange: #ff5a36;
-    --orange-deep: #cf4a25;
-    --orange-ink: #2a0f06; /* text on orange */
+    --orange: #ff6b2c;
+    --orange-deep: #e85a1d;
+    --orange-ink: #2b1003; /* text on orange */
 
-    --black: #0d0d0d;
-    --black-soft: #171717; /* raised surfaces on black */
-    --cream: #ece6db; /* warm paper */
-    --cream-soft: #e2dccf; /* alt paper / raised surfaces on cream */
+    --black: #20140e;
+    --black-soft: #2e1f17; /* raised surfaces on black */
+    --cream: #f4e3c8; /* warm paper */
+    --cream-soft: #ead6b6;
 
-    --ink: #14130f; /* text on cream */
-    --ink-dim: #6b6657; /* muted text on cream */
-    --bone: #ece6db; /* text on black */
-    --bone-dim: #8f897c; /* muted text on black */
+    --ink: #20140e; /* text on cream */
+    --ink-dim: #6b5543; /* muted text on cream */
+    --bone: #f4e3c8; /* text on black */
+    --bone-dim: #b79f86; /* muted text on black */
 
-    --line-on-cream: rgba(20, 19, 15, 0.12);
+    /* section and skill colours */
+    --red: #8c2f1b;
+    --teal: #2f6b62;
+    --yellow: #f0b53a;
+    --yellow-ink: #2b1c02;
+    --olive: #8a9a3c;
+    --olive-ink: #14190a;
 
     /* gold award accent */
     --gold: #e8b923;
     --gold-ink: #3a2a02; /* text on gold */
     --gold-sheen: rgba(255, 250, 220, 0.85); /* sharp shine band */
 
-    --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+    --font-display: "Darker Grotesque", "Arial Black", system-ui, sans-serif;
+    --font-text: "Nunito", system-ui, sans-serif;
+    /* used by the project demos, so they look like the real apps */
+    --font-app-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+    --font-app-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+
+    --bar: 56px; /* top bar height, also where sections stop when linked to */
+    --gutter: clamp(18px, 4vw, 72px);
 }
 
 * {
@@ -32,14 +44,18 @@
 }
 
 html {
-    scroll-behavior: smooth;
+    scroll-padding-top: var(--bar);
     /* stop mobile browsers from auto-inflating small text (keeps our sizes exact) */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
 body {
-    font-family: var(--font-mono);
+    font-family: var(--font-text);
     background: var(--black);
     color: var(--ink);
     line-height: 1.6;
@@ -49,11 +65,32 @@ body {
 }
 
 /* --- self-hosted fonts (SIL OFL) --- */
+
+/* Its capitals are small for the font size and sit low, so scale it up and
+   centre the capitals on the line. */
+@font-face {
+    font-family: "Darker Grotesque";
+    src: url("/fonts/darker-grotesque-900.woff2") format("woff2");
+    font-weight: 900;
+    font-display: swap;
+    size-adjust: 131%;
+    ascent-override: 66%;
+    descent-override: 10%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Nunito";
+    src: url("/fonts/nunito-variable.woff2") format("woff2");
+    font-weight: 200 1000;
+    font-display: swap;
+    size-adjust: 109%;
+}
+
 @font-face {
     font-family: "Archivo Black";
     src: url("/fonts/archivo-black-400.woff2") format("woff2");
     font-weight: 400;
-    font-style: normal;
     font-display: swap;
 }
 
@@ -61,7 +98,6 @@ body {
     font-family: "JetBrains Mono";
     src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
     font-weight: 400;
-    font-style: normal;
     font-display: swap;
 }
 
@@ -69,7 +105,6 @@ body {
     font-family: "JetBrains Mono";
     src: url("/fonts/jetbrains-mono-500.woff2") format("woff2");
     font-weight: 500;
-    font-style: normal;
     font-display: swap;
 }
 
@@ -77,12 +112,28 @@ body {
     font-family: "JetBrains Mono";
     src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
     font-weight: 700;
-    font-style: normal;
     font-display: swap;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1;
 }
 
 img {
     display: block;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
 }
 
 .sr-only {
@@ -94,16 +145,79 @@ img {
     white-space: nowrap;
 }
 
-.page-wrapper {
-    position: relative;
+/* --- slightly wonky shapes ---
+   Boxes with their corners nudged in by up to --wx and --wy. Neighbours get
+   different corners, and things you can press shift theirs under the pointer. */
+.wonk {
+    --wx: 2px;
+    --wy: 2.5px;
+    clip-path: polygon(
+        calc(var(--wx) * var(--ax, 0)) calc(var(--wy) * var(--ay, 0.8)),
+        calc(100% - var(--wx) * var(--bx, 0.4)) calc(var(--wy) * var(--by, 0)),
+        calc(100% - var(--wx) * var(--cx, 0)) calc(100% - var(--wy) * var(--cy, 0.4)),
+        calc(var(--wx) * var(--dx, 0.9)) calc(100% - var(--wy) * var(--dy, 0))
+    );
+    transition: clip-path 0.2s ease;
 }
 
+.wonk:nth-child(4n + 2) { --ax: 0.5; --ay: 0; --bx: 0; --by: 0.9; --cx: 0.8; --cy: 0; --dx: 0; --dy: 0.4; }
+.wonk:nth-child(4n + 3) { --ax: 0; --ay: 0; --bx: 0.3; --by: 1; --cx: 0; --cy: 0.2; --dx: 0.7; --dy: 0.6; }
+.wonk:nth-child(4n) { --ax: 0.9; --ay: 0.2; --bx: 0; --by: 0; --cx: 0.4; --cy: 0.8; --dx: 0; --dy: 0; }
+
+@media (hover: hover) {
+    :is(a, button).wonk:hover { --ax: 0.2; --ay: 0; --bx: 0.9; --by: 0.9; --cx: 0; --cy: 0; --dx: 0.4; --dy: 0.9; }
+}
+
+/* a cut-off outline is hard to see, so focused things go back to square */
+.wonk:focus-visible { clip-path: none; }
+
+/* --- the bomb's last few seconds --- */
 @media (prefers-reduced-motion: no-preference) {
-    .page-wrapper.shake { animation: shake 0.5s infinite; }
+    .shake { animation: shake 0.32s linear infinite; }
 }
 
 @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
+    0%, 100% { transform: none; }
+    17% { transform: translate(var(--shake), calc(var(--shake) * -0.4)); }
+    34% { transform: translate(calc(var(--shake) * -0.8), calc(var(--shake) * 0.5)); }
+    52% { transform: translate(calc(var(--shake) * 0.6), calc(var(--shake) * 0.6)); }
+    69% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * -0.5)); }
+    86% { transform: translate(calc(var(--shake) * 0.4), calc(var(--shake) * 0.2)); }
+}
+
+/* --- section joints ---
+   Each section's top edge arrives on a slope, and levels off as it scrolls up. */
+.joint {
+    position: relative;
+}
+
+.joint::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 calc(100% - 1px);
+    height: clamp(10px, 1.4vw, 22px);
+    background: inherit;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    transform-origin: bottom;
+    pointer-events: none;
+}
+
+.joint:nth-of-type(even)::before {
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .joint::before {
+            animation: settle linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 70%;
+        }
+    }
+}
+
+@keyframes settle {
+    from { transform: scaleY(1.5); }
+    to { transform: scaleY(0); }
 }

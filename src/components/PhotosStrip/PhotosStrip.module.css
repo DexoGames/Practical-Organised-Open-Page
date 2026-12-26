@@ -1,10 +1,5 @@
 .photos {
-    width: 100%;
-    background: var(--black);
-    color: var(--bone);
-    padding-bottom: 48px;
-    scroll-margin-top: 56px;
-    border-top: 2px solid var(--orange);
+    padding-bottom: 40px;
 }
 
 .scrollWrapper {
@@ -30,7 +25,7 @@
 
 .photoItem {
     flex-shrink: 0;
-    height: 240px;
+    height: clamp(180px, 28svh, 300px);
     overflow: hidden;
     position: relative;
 }
@@ -57,24 +52,15 @@
 }
 
 .overlay span {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: #fff;
 }
 
 .btnWrapper {
     display: flex;
     justify-content: center;
-    margin-top: 32px;
-    padding: 0 40px;
-}
-
-@media (max-width: 768px) {
-    .photoItem {
-        height: 180px;
-    }
+    margin-top: 28px;
 }
 
 @media (prefers-reduced-motion: reduce) {

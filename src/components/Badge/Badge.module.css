@@ -1,20 +1,17 @@
 .devBadge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: var(--orange);
-    color: var(--orange-ink);
-    padding: 5px 10px;
-    font-family: var(--font-mono);
+    gap: 7px;
+    background: var(--button, var(--orange));
+    color: var(--button-ink, var(--orange-ink));
+    padding: 5px 13px;
     font-weight: 700;
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.74rem;
     white-space: nowrap;
 }
 
 .devBadge i {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
 }
 
 /* Gold award variant — a sharp, flat gold with a subtle moving sheen. */

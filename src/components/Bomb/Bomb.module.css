@@ -21,7 +21,7 @@
 }
 
 .digits {
-    font: 700 21px var(--font-mono);
+    font: 700 21px var(--font-app-mono);
     font-variant-numeric: tabular-nums;
     fill: var(--timer);
     letter-spacing: 1px;
@@ -56,7 +56,7 @@
     border-radius: 2px;
     background: var(--face);
     color: var(--ink);
-    font: 700 clamp(0.7rem, 1vw, 0.84rem) var(--font-mono);
+    font: 700 clamp(0.7rem, 1vw, 0.84rem) var(--font-app-mono);
     line-height: 1;
     text-transform: uppercase;
     letter-spacing: 0.02em;
@@ -102,6 +102,27 @@
     pointer-events: none;
 }
 
+/* What the bomb leaves behind until the page is swept up */
+.scorch {
+    position: absolute;
+    right: -70px;
+    bottom: -90px;
+    width: clamp(300px, 34vw, 480px);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, #120b07 22%, #120b07c4 46%, #120b0757 68%, transparent);
+    clip-path: polygon(50% 3%, 57% 21%, 74% 9%, 72% 27%, 96% 27%, 80% 43%, 100% 56%, 80% 62%, 88% 84%, 67% 76%, 56% 99%, 46% 79%, 25% 93%, 28% 71%, 5% 74%, 22% 56%, 0 40%, 22% 38%, 13% 15%, 35% 25%);
+    transition: opacity 0.8s ease 0.3s;
+    animation: burn 0.25s ease-out;
+}
+
+.swept {
+    opacity: 0;
+}
+
+@keyframes burn {
+    from { opacity: 0; scale: 0.4; }
+}
+
 .origin {
     position: absolute;
     right: calc(max(14px, env(safe-area-inset-right)) + clamp(48px, 5vw, 67px));
@@ -119,17 +140,17 @@
 
 .shockwave {
     border-radius: 50%;
-    width: 110vmax;
+    width: var(--reach);
     aspect-ratio: 1;
     border: max(3px, 0.6vmin) solid #ffce78;
     box-shadow: 0 0 2vmin #ffba6655, inset 0 0 1vmin #ffd39955;
-    animation: shockwave 780ms cubic-bezier(0.12, 0.65, 0.26, 1);
+    animation: shockwave var(--wave-time) linear;
 }
 
 @keyframes shockwave {
-    0% { opacity: 0; transform: scale(0.04); }
-    12% { opacity: 0.8; }
-    100% { opacity: 0; transform: scale(2.1); }
+    0% { opacity: 0.9; transform: scale(0); }
+    40% { opacity: 0.6; }
+    100% { opacity: 0; transform: scale(1); }
 }
 
 .puff {
@@ -183,6 +204,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ember, .cinders, .critical .bombArt { animation: none; }
+    .scorch,
     .blast .origin > i { display: none; }
     .blast .origin > .fireball {
         display: block;
