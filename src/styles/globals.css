@@ -1,7 +1,7 @@
 :root {
     /* --- single fixed palette --- */
     --orange: #ff6b2c;
-    --orange-deep: #e85a1d;
+    --orange-deep: #b8410f;
     --orange-ink: #2b1003; /* text on orange */
 
     --black: #20140e;
@@ -44,7 +44,7 @@
 }
 
 html {
-    scroll-padding-top: var(--bar);
+    scroll-padding-top: calc(var(--bar) - 1px); /* a pixel under the bar, so no sliver of the last section shows */
     /* stop mobile browsers from auto-inflating small text (keeps our sizes exact) */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

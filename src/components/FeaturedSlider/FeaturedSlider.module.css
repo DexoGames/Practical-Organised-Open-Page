@@ -34,9 +34,16 @@
     color: var(--orange);
 }
 
-/* The next section's slope covers the bottom edge, so stop above it */
+/* The next section's slope covers the bottom edge, so stop above it. The edges
+   lean like the sections do, and the other way on every second slide. */
 .media {
-    margin-bottom: 34px;
+    --lean: clamp(7px, 1vw, 18px);
+    margin-bottom: 30px;
+    clip-path: polygon(0 var(--lean), 100% 0, calc(100% - 1.7 * var(--lean)) 100%, 0 calc(100% - var(--lean)));
+}
+
+.slide:nth-child(even) .media {
+    clip-path: polygon(0 0, calc(100% - 1.7 * var(--lean)) var(--lean), 100% 100%, 0 calc(100% - 0.7 * var(--lean)));
 }
 
 /* Sits under the words, level with the bottom of the picture */
@@ -96,6 +103,11 @@
 
     .media {
         margin-bottom: 0;
+        clip-path: polygon(0 var(--lean), 100% 0, 100% calc(100% - var(--lean)), 0 100%);
+    }
+
+    .slide:nth-child(even) .media {
+        clip-path: polygon(0 0, 100% var(--lean), 100% 100%, 0 calc(100% - var(--lean)));
     }
 
     .info {

@@ -8,6 +8,8 @@ export interface ProjectLinks {
   demo?: string;
   /** Project: GitHub repository link. */
   github?: string;
+  /** Game: trailer, for games that are no longer in a store. */
+  trailer?: string;
 }
 
 export interface Badge {

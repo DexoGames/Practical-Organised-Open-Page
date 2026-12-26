@@ -101,6 +101,23 @@ const allGames: Game[] = [
     },
   },
   {
+    id: "shot-in-the-dark",
+    title: "Shot In The Dark",
+    genre: "Invisible Maze",
+    platform: "mobile",
+    description:
+      "Find your way through an invisible maze by dropping bombs and other items to show the way.",
+    year: "2023",
+    image: "/images/games/shot-in-the-dark-cover.webp",
+    colours: { background: "#2b2842", ink: "#efedf8", accent: "#d81f3c", accentInk: "#fff" },
+    tags: ["Unity", "C#"],
+    featured: false,
+    inDevelopment: false,
+    links: {
+      trailer: "https://www.youtube.com/watch?v=tobRQJbMaCo",
+    },
+  },
+  {
     id: "game4",
     title: "Foriom",
     genre: "Puzzle",

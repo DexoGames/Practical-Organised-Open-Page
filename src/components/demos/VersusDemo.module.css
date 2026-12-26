@@ -1,5 +1,5 @@
 .demo.demo {
-    --tabs: clamp(30px, 6.6cqh, 44px);
+    --tabs: calc(clamp(30px, 6.6cqh, 44px) + var(--lean, 0px)); /* Featured slopes the top edge by --lean */
     display: grid;
     grid-template: var(--tabs) minmax(0, 1fr) / minmax(0, 1fr);
     background: #171717;
@@ -12,6 +12,7 @@
 
 .games button {
     min-width: 0;
+    padding-top: var(--lean, 0px);
     border: 0;
     border-bottom: 3px solid var(--accent);
     background: #0d0d0d;

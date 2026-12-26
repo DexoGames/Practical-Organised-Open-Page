@@ -29,6 +29,7 @@ function cracks(x: number, y: number) {
 export function BombBurst({ onDone }: { onDone: () => void }) {
   const origin = useRef<HTMLDivElement>(null);
   const debris = useRef<HTMLDivElement>(null);
+  const glass = useRef<HTMLDivElement>(null);
   const sparks = useRef<HTMLCanvasElement>(null);
   const [damage, setDamage] = useState<string[]>([]);
   const [mending, setMending] = useState(false);
@@ -41,7 +42,7 @@ export function BombBurst({ onDone }: { onDone: () => void }) {
     const { left: x, top: y } = origin.current!.getBoundingClientRect();
     const page = document.getElementById("pageWrapper")!;
     const stopSparks = explode(sparks.current!, { x, y });
-    const restore = blast(page, debris.current!, { x, y }, () => setMending(true), onDone);
+    const restore = blast(page, debris.current!, glass.current!, { x, y }, () => setMending(true), onDone);
     setDamage(cracks(x, y));
     return () => {
       stopSparks();
@@ -49,15 +50,21 @@ export function BombBurst({ onDone }: { onDone: () => void }) {
     };
   }, [onDone]);
 
+  // The wreckage stays under the top bar the whole time, like the page it came from
   return (
-    <div className={cx(styles.blast, mending && styles.mending)} aria-hidden="true" data-burst>
-      <svg className={styles.cracks}>
-        {damage.map((path, i) => <path key={i} d={path} pathLength={1} />)}
-      </svg>
-      <div className={styles.scorch} />
-      <div ref={debris} />
-      <canvas ref={sparks} className={styles.sparks} />
-      <div ref={origin} className={styles.origin}><i className={styles.fireball} /></div>
-    </div>
+    <>
+      <div className={cx(styles.wreck, mending && styles.mending)} aria-hidden="true">
+        <svg className={styles.cracks}>
+          {damage.map((path, i) => <path key={i} d={path} pathLength={1} />)}
+        </svg>
+        <div className={styles.scorch} />
+        <div ref={debris} />
+      </div>
+      <div className={cx(styles.blast, mending && styles.mending)} aria-hidden="true" data-burst>
+        <div ref={glass} />
+        <canvas ref={sparks} className={styles.sparks} />
+        <div ref={origin} className={styles.origin}><i className={styles.fireball} /></div>
+      </div>
+    </>
   );
 }

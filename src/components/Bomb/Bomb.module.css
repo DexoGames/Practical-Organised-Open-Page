@@ -113,12 +113,18 @@
     100% { transform: translateY(14px) rotate(9deg); }
 }
 
+.wreck,
 .blast {
     position: fixed;
     inset: 0;
     z-index: 99999;
     overflow: hidden;
     pointer-events: none;
+}
+
+/* just under the top bar */
+.wreck {
+    z-index: 999;
 }
 
 /* What the bomb leaves behind until the page is put back together */

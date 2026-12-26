@@ -29,6 +29,8 @@ export function gameToCard(game: Game): CardModel {
   const links: CardLink[] = [];
   if (game.links.play)
     links.push({ label: "Play Now", href: game.links.play, variant: "primary" });
+  if (game.links.trailer)
+    links.push({ label: "Watch trailer", href: game.links.trailer, variant: "primary" });
   if (game.links.github)
     links.push({ label: "GitHub", href: game.links.github, variant: "secondary" });
 

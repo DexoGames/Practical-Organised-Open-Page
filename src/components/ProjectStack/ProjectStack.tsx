@@ -19,7 +19,7 @@ const CUTS = [
   { split: 2, top: 0.08, bottom: -0.34, left: 0.01, right: 0.08, underLeft: 0.14, underSplit: 0.09 },
   { split: 2.2, top: 0.1, bottom: -0.03, left: 0, right: 0, underLeft: 0.09, underSplit: 0.13 },
   { split: -2.6, top: -0.2, bottom: 0.13, left: 0.02, right: 0.09, underLeft: 0.14, underSplit: 0.1 },
-  { split: 0, top: 0, bottom: 0, left: 0.08, right: 0.01, underLeft: 0.1, underSplit: 0.1 },
+  { split: 1.3, top: 0.05, bottom: -0.27, left: 0.08, right: 0.01, underLeft: 0.1, underSplit: 0.14 },
 ];
 const FIRST_CUT: Partial<Record<SectionId, number>> = { projects: 0, games: 3 };
 

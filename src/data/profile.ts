@@ -24,7 +24,7 @@ export const PROFILE_DATA: Profile = {
       ink: "var(--bone)",
     },
     {
-      title: "Game jams",
+      title: "Game Jams",
       text: "Won the Southampton Players’ Choice Award at Global Game Jam 2026.",
       href: "#featured",
       background: "var(--yellow)",
@@ -32,8 +32,8 @@ export const PROFILE_DATA: Profile = {
     },
     {
       title: "Photography",
-      text: "Animals, gigs and cities, shot on my Sony camera and collected on Dexo Photos.",
-      href: "#photos",
+      text: "I do freelance photography as well as hobbyist street photography, all on Dexo Photos.",
+      href: "https://photos.dexo.games/",
       background: "var(--teal)",
       ink: "#fff",
     },

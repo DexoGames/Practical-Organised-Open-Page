@@ -31,18 +31,20 @@ const PHOTOS = ["Dat Bass", "Le Tower", "Felix", "Zoooom", "The Spooked Sheep", 
 
 /** Where each skill was used, to light up when you press it. */
 const SHOWN_BY: Record<string, string[]> = {
-  "C#": ["game0", "game1", "game2", "game4"],
-  Unity: ["game0", "game1", "game2", "game4"],
+  "C#": ["game0", "game1", "game2", "shot-in-the-dark", "game4"],
+  Unity: ["game0", "game1", "game2", "shot-in-the-dark", "game4"],
   Python: ["uni", "cisco", "project2"],
   Haskell: ["uni"],
   TypeScript: ["project4", "dynastey", "project2", "lyrik"],
   React: ["project4", "dynastey", "project2", "lyrik"],
-  Vite: ["project4", "dynastey", "project2", "lyrik"],
   Godot: ["damaskus"],
   GDScript: ["damaskus"],
   Git: ["damaskus"],
   "Multiplayer networking": ["project4", "game2"],
+  "Game development": ["game0", "damaskus", "game1", "game2", "shot-in-the-dark", "game4"],
   "Level design": ["damaskus"],
+  "Functional programming": ["uni"],
+  "Data pipelines": ["lyrik"],
   Agile: ["uni"],
 };
 
@@ -242,6 +244,7 @@ export function CvPage() {
         { proof: ["damaskus"], text: <>{claim("damaskus")}, a puzzle game made in Godot with a team of four. Players’ Choice Award, Global Game Jam 2026.</> },
         { proof: ["game1"], text: <>{claim("game1")}, a physics puzzle game in Unity, 2023.</> },
         { proof: ["game2"], text: <>{claim("game2")}, an endless arcade game in Unity, 2022.</> },
+        { proof: ["shot-in-the-dark"], text: <>{claim("shot-in-the-dark")}, an invisible maze game in Unity, 2023.</> },
         { proof: ["game4"], text: <>{claim("game4")}, a game jam puzzle about graphs in Unity, 2025.</> },
       ],
     },

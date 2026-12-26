@@ -25,7 +25,9 @@ export function Hero() {
             ))}
           </div>
         </div>
-        <img className={cx(styles.photo, "wonk")} src={PROFILE_DATA.photo} alt="" width={903} height={643} />
+        <div className={styles.frame} data-blast="piece">
+          <img className={cx(styles.photo, "wonk")} src={PROFILE_DATA.photo} alt="" width={903} height={643} />
+        </div>
       </div>
 
       <div className={styles.facts}>
@@ -34,6 +36,7 @@ export function Hero() {
             key={title}
             className={cx(styles.fact, "wonk")}
             href={href}
+            {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             style={{ background, color: ink }}
             data-blast="piece"
           >

@@ -37,6 +37,8 @@ interface Piece {
   copy: HTMLElement;
   /** Where the real thing is now. Bits of the bomb have no home. */
   home?: () => DOMRect;
+  /** The real thing this is all or part of. */
+  element?: HTMLElement;
   x: number;
   y: number;
   angle: number;
@@ -227,13 +229,20 @@ function breakUp(page: HTMLElement, origin: Point) {
     const rect = element.getBoundingClientRect();
     if (!onScreen(element, rect)) continue;
     if (rect.width * rect.height > 26000 && shards < MOST_SHARDS) {
-      const bits = shatter(element, rect, origin);
+      // Leave out the parts that are under something else, like the next sheet
+      const bits = shatter(element, rect, origin).filter(({ home }) => {
+        const bit = home!();
+        const inView = bit.right > 2 && bit.bottom > 2 && bit.left < innerWidth - 2 && bit.top < innerHeight - 2;
+        return !inView || onScreen(element, bit);
+      });
+      if (!bits.length) continue;
+      for (const bit of bits) bit.element = element;
       shards += bits.length;
       pieces.push(...bits);
     } else {
       const copy = copyWhole(element);
       copyCanvases(copy, element);
-      pieces.push(makePiece(copy, rect, origin, () => element.getBoundingClientRect()));
+      pieces.push({ ...makePiece(copy, rect, origin, () => element.getBoundingClientRect()), element });
     }
     originals.add(element);
   }
@@ -249,7 +258,7 @@ function breakUp(page: HTMLElement, origin: Point) {
     for (const run of textRuns(node, parseFloat(style.fontSize) >= LETTERS_FROM)) {
       const rect = run.getBoundingClientRect();
       if (!onScreen(parent, rect)) continue;
-      pieces.push(makePiece(copyText(run.toString(), rect.height, style), rect, origin, () => run.getBoundingClientRect()));
+      pieces.push({ ...makePiece(copyText(run.toString(), rect.height, style), rect, origin, () => run.getBoundingClientRect()), element: parent });
       originals.add(parent);
     }
   }
@@ -532,7 +541,7 @@ function hingeFor(bar: HTMLElement | null) {
 }
 
 /** Starts the blast. Returns a function that stops it and puts everything back. */
-export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onMending: () => void, onDone: () => void) {
+export function blast(page: HTMLElement, debris: HTMLElement, glass: HTMLElement, origin: Point, onMending: () => void, onDone: () => void) {
   const { pieces: scenery, originals } = breakUp(page, origin);
   const pieces = [...scenery, ...bombShards(origin)];
   const heap = new Heap();
@@ -553,13 +562,16 @@ export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onM
   flyers.forEach((piece, i) => {
     piece.splat = { x: innerWidth * (i ? between(0.56, 0.68) : between(0.24, 0.4)), y: innerHeight * between(0.24, 0.42) };
     piece.spin = between(-0.5, 0.5);
-    piece.copy.style.zIndex = "2";
+    // On the inside of the screen, so over the top bar until it drops
+    glass.append(piece.copy);
   });
 
-  const jolt = page.animate(
+  // The top bar is left out: it swings by itself, and a transform around it
+  // would let the wreckage out from under it until the shaking stopped.
+  const jolts = [...page.children].filter((part) => part !== bar).map((part) => part.animate(
     [0, -30, 24, -19, 14, -10, 6, -3, 0].map((x, i) => ({ transform: `translate(${x}px, ${(i % 2 ? 0.8 : -0.6) * x}px) rotate(${x * 0.022}deg)` })),
     { duration: 820, easing: "ease-out" },
-  );
+  ));
 
   let frame = 0, before = performance.now(), time = 0, behind = 0;
   let mending: { start: number; ways: Leg[][] } | null = null;
@@ -580,12 +592,15 @@ export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onM
           flyAtGlass(piece, launchedFrom.get(piece)!, time - piece.hitAt, () => {
             if (printed.has(piece)) return;
             printed.add(piece);
-            debris.append(glassPrint(spot));
+            glass.prepend(glassPrint(spot));
           });
           continue;
         }
         if (!piece.launched) launch(piece, origin);
-        if (piece.scale > 1) piece.scale = Math.max(1, piece.scale - 14 * STEP);
+        if (piece.scale > 1) {
+          piece.scale = Math.max(1, piece.scale - 14 * STEP);
+          if (piece.scale === 1) debris.append(piece.copy);
+        }
         advance(piece, heap);
       }
       if (time > 0.12) hinge.drop(STEP);
@@ -636,10 +651,14 @@ export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onM
     const since = time - mending!.start;
     hinge.lift(since, seconds);
     let done = true;
+    const waiting = new Set<HTMLElement>();
     pieces.forEach((piece, i) => {
       const way = mending!.ways[i];
       const at = way.findIndex(({ until }) => since < until);
-      if (at !== -1) done = false;
+      if (at !== -1) {
+        done = false;
+        if (piece.element) waiting.add(piece.element);
+      }
       const leg = way[at] ?? way[way.length - 1];
       const began = way[way.indexOf(leg) - 1]?.until ?? 0;
       const age = Math.min(since, leg.until) - began;
@@ -649,15 +668,19 @@ export function blast(page: HTMLElement, debris: HTMLElement, origin: Point, onM
       piece.angle = pose.angle;
       draw(piece, pose.width, pose.height);
     });
+    // Whatever has all its pieces back takes over from them, so nothing changes at the end
+    for (const element of originals) if (!waiting.has(element)) element.style.visibility = "visible";
+    for (const { copy, element } of pieces) if (element && !waiting.has(element)) copy.style.visibility = "hidden";
     return done;
   }
 
   function restore() {
     cancelAnimationFrame(frame);
-    jolt.cancel();
+    for (const jolt of jolts) jolt.cancel();
     hinge.fix();
     for (const [element, value] of visibility) element.style.visibility = value;
     debris.replaceChildren();
+    glass.replaceChildren();
   }
 
   let settledAt = Infinity;

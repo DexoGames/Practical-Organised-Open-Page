@@ -17,6 +17,7 @@
 
 .desc {
     max-width: 58ch;
+    text-wrap: pretty;
     line-height: 1.55;
     opacity: 0.88;
 }
