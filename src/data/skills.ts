@@ -47,7 +47,7 @@ export const SKILLS_DATA: SkillsData = [
       "Game development",
       "Level design",
       "Graphic design",
-      "Responsive design",
+      "UI/UX design",
       "Data pipelines",
       "Relational modelling",
       "Functional programming",
