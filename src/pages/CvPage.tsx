@@ -244,6 +244,7 @@ export function CvPage() {
         { proof: ["game1"], text: <>{claim("game1")}, a physics puzzle game in Unity, 2023.</> },
         { proof: ["game2"], text: <>{claim("game2")}, an endless arcade game in Unity, 2022.</> },
         { proof: ["shot-in-the-dark"], text: <>{claim("shot-in-the-dark")}, an invisible maze game in Unity, 2023.</> },
+        { proof: ["beat-repeat"], text: <>{claim("beat-repeat")}, a game jam rhythm game in Unity, 2023.</> },
         { proof: ["game4"], text: <>{claim("game4")}, a game jam puzzle about graphs in Unity, 2025.</> },
       ],
     },

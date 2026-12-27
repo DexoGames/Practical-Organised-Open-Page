@@ -119,6 +119,24 @@ const allGames: Game[] = [
     },
   },
   {
+    id: "beat-repeat",
+    title: "Beat Repeat",
+    genre: "Rhythm",
+    platform: "pc",
+    description:
+      "Dodge the drum beat as it endlessly loops, getting more and more complex every time.",
+    year: "2023",
+    image: "/images/games/beat-repeat-cover.webp",
+    imageFocus: "top",
+    colours: { background: "#17a3a2", ink: "#021a1b", accent: "#7d1531", accentInk: "#fff" },
+    tags: ["Unity", "Game Jam"],
+    featured: false,
+    inDevelopment: false,
+    links: {
+      play: "https://dexo-games.itch.io/beat-repeat",
+    },
+  },
+  {
     id: "game4",
     title: "Foriom",
     genre: "Puzzle",
