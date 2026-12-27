@@ -82,7 +82,7 @@ export function ProjectStack({ id, cards }: ProjectStackProps) {
             <h3 className={styles.title}>
               <button type="button" data-blast="text" onClick={() => goTo(i)}>{card.title}</button>
             </h3>
-            <ProjectMedia card={card} className={cx(styles.media, "wonk")} />
+            <ProjectMedia card={card} className={cx(styles.media, card.demo === "versus" && styles.snug, "wonk")} />
             <ProjectInfo card={card} className={styles.info} />
           </article>
         ))}

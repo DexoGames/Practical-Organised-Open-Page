@@ -8,7 +8,7 @@ import styles from "./Gridlock.module.css";
 
 const DOTS = 6;
 const CELL = 72;
-const PAD = 26;
+const PAD = 19;
 const SIZE = PAD * 2 + CELL * (DOTS - 1);
 // The first few turns of a real game, so there is something to fight over.
 const OPENING = [

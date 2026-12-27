@@ -67,6 +67,11 @@
     margin: 14px 0 clamp(20px, 4.4svh, 40px) var(--gutter);
 }
 
+/* a shorter box, for a demo that would only fill the height with space */
+.snug {
+    margin-bottom: clamp(20px, 11svh, 104px);
+}
+
 .info {
     padding: 0 var(--gutter) clamp(20px, 4.4svh, 40px) clamp(24px, 3.2vw, 56px);
 }

@@ -4,12 +4,13 @@
     gap: clamp(4px, 1.6cqh, 14px);
     height: 100%;
     outline: none;
-    padding: clamp(8px, 2.4cqh, 20px) clamp(8px, 2.4cqw, 22px);
+    padding: clamp(8px, 1.8cqh, 12px) clamp(8px, 2.4cqw, 22px);
 }
 
 .players {
     display: flex;
     justify-content: space-between;
+    padding-right: var(--lean-side, 0px); /* Featured slopes this side */
 }
 
 .fragment {
@@ -25,7 +26,7 @@
     flex: 0 1 auto;
     align-items: center;
     justify-content: center;
-    width: min(calc(92cqw / var(--count) - 8px), 14cqw, 17cqh, 100px);
+    width: min(calc(92cqw / var(--count) - 8px), 14cqw, 17cqh, 26cqh - 34px, 100px);
     aspect-ratio: 5 / 6;
     border: 2px solid var(--app-line-strong);
     border-bottom-width: 4px;

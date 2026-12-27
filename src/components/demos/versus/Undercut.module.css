@@ -2,11 +2,11 @@
     --token: clamp(28px, 10cqh, 66px);
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto auto;
-    gap: clamp(5px, 2cqh, 18px);
+    gap: clamp(5px, 1.6cqh, 12px);
     height: 100%;
     max-width: 720px;
     margin: 0 auto;
-    padding: clamp(10px, 3.4cqh, 30px) clamp(12px, 4cqw, 36px);
+    padding: clamp(10px, 2.2cqh, 16px) clamp(12px, 4cqw, 36px);
 }
 
 .scores {
@@ -142,7 +142,7 @@
 .pad {
     display: grid;
     place-items: center;
-    height: clamp(64px, 17cqh, 108px);
+    height: clamp(64px, 14cqh, 84px);
 }
 
 .numbers {

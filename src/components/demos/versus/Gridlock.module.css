@@ -1,8 +1,8 @@
 .table {
-    --pad: clamp(8px, 2.6cqh, 20px);
+    --pad: clamp(8px, 1.8cqh, 12px);
     display: grid;
     /* the board's size is set here, so a wider score can't push it */
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, calc(100cqh - var(--tabs) - 2 * var(--pad))) minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, calc(100cqh - var(--tabs) - var(--foot) - 2 * var(--pad))) minmax(0, 1fr);
     gap: clamp(4px, 1.6cqw, 18px);
     height: 100%;
     padding: var(--pad) 10px;
@@ -131,7 +131,7 @@
     }
 
     .side {
-        width: min(100%, 100cqh - var(--tabs) - 90px);
+        width: min(100%, 100cqh - var(--tabs) - var(--foot) - 86px);
         flex-direction: row;
         padding: 0;
     }

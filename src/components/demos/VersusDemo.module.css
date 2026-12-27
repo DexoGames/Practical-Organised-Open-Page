@@ -1,5 +1,6 @@
 .demo.demo {
     --tabs: calc(clamp(30px, 6.6cqh, 44px) + var(--lean, 0px)); /* Featured slopes the top edge by --lean */
+    --foot: calc(0.6 * var(--lean, 0px)); /* and the bottom edge, less where the games reach it */
     display: grid;
     grid-template: var(--tabs) minmax(0, 1fr) / minmax(0, 1fr);
     background: #171717;
@@ -38,4 +39,5 @@
 
 .game {
     min-height: 0;
+    padding-bottom: var(--foot);
 }
