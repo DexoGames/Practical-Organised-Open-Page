@@ -7,6 +7,7 @@ import styles from "./Bomb.module.css";
 const START_TIME = 60;
 const SHAKES_FROM = 5;
 const SWELL_TIME = 700;
+const DEFUSED_TIME = 1800;
 type Phase = "armed" | "defused" | "swelling" | "bursting" | "spent";
 
 function countdownEnd() {
@@ -45,7 +46,7 @@ export function Bomb() {
   useEffect(() => {
     if (phase === "spent" || phase === "bursting" || phase === "swelling") return;
     if (phase === "defused") {
-      const rearm = window.setTimeout(() => setPhase("armed"), 1000);
+      const rearm = window.setTimeout(() => setPhase("armed"), DEFUSED_TIME);
       return () => window.clearTimeout(rearm);
     }
 
@@ -107,20 +108,28 @@ export function Bomb() {
   if (phase === "bursting") return <BombBurst onDone={finish} />;
 
   const defused = phase === "defused";
+  const label = defused ? "Defused!" : "Defuse";
   return (
     <div ref={bomb} data-bomb className={cx(styles.root, critical && styles.critical, phase === "swelling" && styles.swelling, defused && styles.defused)}>
       <BombArt seconds={seconds} fuseRemaining={seconds / START_TIME} defused={defused} />
       <span className="sr-only" role="timer">{seconds} seconds left</span>
       <button type="button" className={styles.defuseBtn} onClick={defuse} aria-disabled={defused}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          {defused ? <path d="m4 12 5 5L20 6" /> : (
-            <>
-              <circle cx="5" cy="7" r="3" /><circle cx="5" cy="17" r="3" />
-              <path d="m7.5 8.5 13 10m-13 -3 13 -10" />
-            </>
+        <svg viewBox="4 134 136 66" aria-hidden="true" focusable="false">
+          <path className={styles.blockShade} d="M12 152 139 149 136 193 15 190z" />
+          <g className={styles.block}>
+            <path className={styles.blockFace} d="M7 147 135 143 132 188 10 185z" />
+            <text className={styles.label} x="71" y="174" textAnchor="middle" transform="rotate(-1 71 174)">{label}</text>
+          </g>
+          {defused && (
+            <g transform="translate(143 136)">
+              <g className={styles.snap}>
+                <path d="M0 -15l4 10 10 -5 -5 9 9 6 -11 1 -1 10 -6 -8 -9 5 3 -10 -10 -4 10 -3 -3 -9 7 5z" fill="#ffc24d" />
+                <circle r="4" fill="#fff6b4" />
+              </g>
+            </g>
           )}
         </svg>
-        <span aria-live="polite">{defused ? "Defused!" : "Defuse"}</span>
+        <span className="sr-only" aria-live="polite">{label}</span>
       </button>
     </div>
   );

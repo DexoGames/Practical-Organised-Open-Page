@@ -270,7 +270,7 @@ function bombShards(origin: Point): Piece[] {
     const size = between(14, 34);
     const shard = document.createElement("span");
     const corner = () => `${between(0, 30)}%`;
-    shard.style.background = i % 3 ? "#262a26" : "#3d433c";
+    shard.style.background = i % 3 ? "#292b32" : "#50544e";
     shard.style.clipPath = `polygon(${corner()} 0, 100% ${corner()}, ${between(60, 100)}% 100%, 0 ${between(55, 100)}%)`;
     const from = new DOMRect(origin.x + between(-34, 34) - size / 2, origin.y + between(-40, 24) - size / 2, size, size * between(0.5, 0.9));
     return makePiece(shard, from, origin);

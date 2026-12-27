@@ -1,9 +1,40 @@
+import { coil, type Strand } from "./coil";
 import styles from "./Bomb.module.css";
 
 interface BombArtProps {
   seconds: number;
   fuseRemaining: number;
   defused: boolean;
+}
+
+const WIRE = coil([117, 105], [160, 116], [121, 163], 6.5);
+// What's left of it once it snaps: one end on the bomb, one on the block
+const BOMB_END = coil([117, 104], [134, 102], [139, 121], 2.5);
+const BLOCK_END = coil([126, 170], [148, 174], [143, 154], 2);
+
+function Wire({ wire }: { wire: typeof WIRE }) {
+  const draw = (colour: string) => ({ line, outline }: Strand) => (
+    <g key={line}>
+      <path d={outline} stroke="#20140e" strokeWidth="4.8" />
+      <path d={line} stroke={colour} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  );
+  return (
+    <g fill="none" strokeLinejoin="round">
+      {wire.back.map(draw("#8f2a12"))}
+      {wire.front.map(draw("#d8431f"))}
+    </g>
+  );
+}
+
+function FrayedEnd({ x, y, turn }: { x: number; y: number; turn: number }) {
+  const strands = "M0 0l-4 8M0 0v9M0 0l4 8";
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${turn})`} fill="none" strokeLinecap="round">
+      <path d={strands} stroke="#20140e" strokeWidth="4.5" />
+      <path d={strands} stroke="#ffd48a" strokeWidth="2" />
+    </g>
+  );
 }
 
 export function BombArt({ seconds, fuseRemaining, defused }: BombArtProps) {
@@ -20,6 +51,12 @@ export function BombArt({ seconds, fuseRemaining, defused }: BombArtProps) {
   return (
     <div className={styles.bombArt} aria-hidden="true">
       <svg viewBox="0 0 144 150" focusable="false">
+        {defused ? (
+          <>
+            <g className={styles.bombEnd}><Wire wire={BOMB_END} /><FrayedEnd x={139.5} y={121} turn={-10} /></g>
+            <g className={styles.blockEnd}><Wire wire={BLOCK_END} /><FrayedEnd x={143} y={153} turn={182} /></g>
+          </>
+        ) : <Wire wire={WIRE} />}
         <g fill="none" strokeLinecap="round">
           <path d={cord} stroke="#9a734c" strokeWidth="5.5" />
           <path d={cord} stroke="#ebc885" strokeWidth="4" strokeDasharray="1 5" />
@@ -47,22 +84,21 @@ export function BombArt({ seconds, fuseRemaining, defused }: BombArtProps) {
       )}
       <svg viewBox="0 0 144 150" focusable="false">
         <clipPath id="bomb-shell"><circle cx="68" cy="99" r="47" /></clipPath>
-        <path d="M57 54l3 -12 21 2 1 12z" fill="#817d70" />
-        <path d="M55 56l1 -6 29 3 -1 5z" fill="#525550" />
+        <path d="M57.5 56l1.5 -11q.5 -3 3.5 -2.7l15 1.4q3 .3 3.2 3.2l.8 10z" fill="#817d70" />
+        <path d="M55 56.5q-.3 -6.5 4 -6.2l23.5 2q4 .4 3.3 6.5z" fill="#525550" />
         <g clipPath="url(#bomb-shell)">
-          <rect x="21" y="52" width="94" height="94" fill="#27292f" />
-          <path d="M18 100V50h61l-6 7 -19 5 -15 11 -11 17z" fill="#383b42" />
-          <path d="M21 113l18 11 23 4 20 -4 17 -13 10 -22 1 -16 13 6v72H18z" fill="#191b20" />
-          <path d="M34 136l22 4 23 -2 19 -10 13 -16 6 -14v53H34z" fill="#111318" />
+          <circle cx="68" cy="99" r="47" fill="#111318" />
+          <circle cx="63" cy="93" r="46" fill="#1c1e23" />
+          <circle cx="57" cy="86" r="40" fill="#292b32" />
+          <circle cx="51" cy="78" r="28" fill="#363941" />
         </g>
-        <path d="m40 77 8 -7m-2 6 4 -4m33 57 6 -4" fill="none" stroke="#80857b" strokeOpacity=".44" />
         <g transform="rotate(-5 68 99)">
-          <path d="M34 81h67l4 4v23l-4 4H34l-3 -3V84z" fill="#50544e" />
-          <rect x="40" y="85" width="56" height="23" rx="1" fill="#20221e" />
-          <g fill="#b8b7a4"><circle cx="35.5" cy="96" r="2.2" /><circle cx="100.5" cy="96" r="2.2" /></g>
-          <path d="m34 97 3 -2m62 2 3 -2" stroke="#353831" strokeWidth="1" />
+          <rect x="31" y="80.5" width="74" height="31.5" rx="7" fill="#50544e" />
+          <rect x="40" y="84.5" width="56" height="23.5" rx="4" fill="#20221e" />
+          <g fill="#b8b7a4"><circle cx="35.5" cy="96" r="2" /><circle cx="100.5" cy="96" r="2" /></g>
           <text className={styles.digits} x="68" y="103.5" textAnchor="middle">{String(seconds).padStart(2, "0")}</text>
         </g>
+        <path transform="translate(114 104) rotate(8)" d="M-5 -7 5 -6 5 6 -5 7z" fill="#6b6f67" stroke="#20140e" strokeWidth="1.5" />
       </svg>
     </div>
   );

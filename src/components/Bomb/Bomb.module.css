@@ -1,6 +1,6 @@
 .root {
-    --ink: #191b18;
-    --face: #eda044;
+    --ink: #20140e;
+    --face: #f4e3c8;
     --timer: #ffbd57;
     position: fixed;
     z-index: 9999;
@@ -59,51 +59,66 @@
     24.99%, 49.99%, 74.99%, 100% { opacity: 0; transform: scale(1.28); }
 }
 
-.defuseBtn {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    min-height: 44px;
-    min-width: 100px;
-    width: 85%;
-    margin-top: -10px;
-    padding: 5px 7px;
-    border: 0;
-    border-radius: 2px;
-    background: var(--face);
-    color: var(--ink);
-    font: 700 clamp(0.7rem, 1vw, 0.84rem) var(--font-app-mono);
-    line-height: 1;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    pointer-events: auto;
+/* The wire springs about where it is held when it snaps */
+.bombEnd,
+.blockEnd { animation: recoil 0.5s ease-out; }
+.bombEnd { --recoil: -24deg; transform-origin: 114px 104px; }
+.blockEnd { --recoil: 24deg; transform-origin: 130px 170px; }
+
+@keyframes recoil {
+    30% { transform: rotate(var(--recoil)); }
+    65% { transform: rotate(calc(var(--recoil) * -0.4)); }
 }
 
-.defuseBtn svg { width: 1.25em; height: 1.25em; }
+/* Drawn in the same units as the bomb, 144 to its width. It covers the bottom of
+   the bomb and the end of the wire, and is a little larger than the block. */
+.defuseBtn {
+    position: relative;
+    width: calc(100% * 136 / 144);
+    aspect-ratio: 136 / 66;
+    margin-top: calc(-100% * 16 / 144);
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
 
-.defuseBtn::before {
-    content: "";
-    position: absolute;
-    inset: 3px auto 6px 2px;
-    width: 4px;
-    background: repeating-linear-gradient(-45deg, transparent 0 3px, var(--ink) 3px 6px);
-    opacity: 0.75;
+.defuseBtn svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.blockShade { fill: var(--ink); }
+.blockFace { fill: var(--face); transition: fill 0.15s; }
+.block { transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+.label {
+    font: 900 23px var(--font-display);
+    letter-spacing: -0.01em;
+    fill: var(--ink);
+}
+
+.snap { opacity: 0; animation: snap 0.32s ease-out; }
+
+@keyframes snap {
+    0% { opacity: 1; transform: scale(0.3); }
+    60% { opacity: 1; transform: scale(1.25); }
+    100% { opacity: 0; transform: scale(1.4); }
 }
 
 @media (hover: hover) {
-    .defuseBtn:hover { background: #ffb653; }
+    .defuseBtn:hover .block { transform: translate(-2px, -2px); }
 }
 
-.defuseBtn:active,
-.defused .defuseBtn {
-    background: var(--face);
-}
+.defuseBtn:active .block,
+.defused .defuseBtn .block { transform: translate(4px, 4px); }
 
-.defuseBtn:focus-visible { outline: 3px solid #fff8dc; outline-offset: 4px; }
-.defused { --face: #a9dcac; --timer: #a9dcac; }
+.defuseBtn:focus-visible { outline: 3px solid #fff8dc; outline-offset: 2px; }
+.defused { --face: #a3b548; --timer: #a9dcac; }
+.defused .label { font-size: 20px; }
 .critical { --timer: #ff8561; }
 .critical .bombArt { animation: wobble 400ms ease-in-out infinite alternate; }
 
@@ -233,7 +248,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ember, .cinders, .critical .bombArt { animation: none; }
+    .ember, .cinders, .critical .bombArt, .bombEnd, .blockEnd, .snap { animation: none; }
+    .block, .blockFace { transition: none; }
     .scorch { display: none; }
     .fireball { display: block; }
 }
