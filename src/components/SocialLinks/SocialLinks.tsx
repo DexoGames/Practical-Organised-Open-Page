@@ -1,4 +1,5 @@
 import { SOCIALS_DATA } from "../../data/socials";
+import { Icon } from "../Icon/Icon";
 import styles from "./SocialLinks.module.css";
 
 /** Row of square social icon links (contact). */
@@ -14,14 +15,9 @@ export function SocialLinks() {
           rel="noopener noreferrer"
           title={social.name}
         >
-          {social.customImage ? (
-            <img
-              src={social.icon}
-              alt={social.name}
-              className={styles.customIcon}
-            />
-          ) : (
-            <i className={social.icon}></i>
+          {social.icon && <Icon name={social.icon} />}
+          {social.image && (
+            <img src={social.image} alt={social.name} className={styles.customIcon} />
           )}
         </a>
       ))}

@@ -1,5 +1,6 @@
 import { PROFILE_DATA } from "../../data/profile";
 import { cx } from "../../lib/cx";
+import { Icon } from "../Icon/Icon";
 import { SectionBand, sectionColours } from "../SectionBand/SectionBand";
 import { SocialLinks } from "../SocialLinks/SocialLinks";
 import styles from "./Contact.module.css";
@@ -10,7 +11,7 @@ export function Contact() {
       <SectionBand id="contact" />
       <div className={styles.inner}>
         <a className={cx(styles.emailBtn, "wonk")} href={`mailto:${PROFILE_DATA.email}`}>
-          <i className="fas fa-envelope" aria-hidden="true"></i>
+          <Icon name="envelope" />
           {PROFILE_DATA.email}
         </a>
         <SocialLinks />

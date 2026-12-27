@@ -4,6 +4,7 @@ import { PHOTOS_DATA } from "../data/photos";
 import { placeholderOnError, thumbnailFor } from "../lib/image";
 import { Navbar } from "../components/Navbar/Navbar";
 import { Footer } from "../components/Footer/Footer";
+import { Icon } from "../components/Icon/Icon";
 import { Lightbox } from "../components/Lightbox/Lightbox";
 import styles from "./PhotosPage.module.css";
 
@@ -21,7 +22,7 @@ export function PhotosPage() {
       <Navbar variant="photos" />
       <main className={styles.page}>
         <Link to="/" className={styles.backLink}>
-          <i className="fas fa-arrow-left"></i>
+          <Icon name="arrow-left" />
           Back to Home
         </Link>
 

@@ -39,7 +39,7 @@ const allGames: Game[] = [
     inDevelopment: false,
     badge: {
       text: "Game Jam Winner",
-      icon: "fa-trophy",
+      icon: "trophy",
     },
     links: {
       play: "https://damaskus.indigo.spot",
@@ -90,7 +90,7 @@ const allGames: Game[] = [
     description:
       "Play Gridlock (dots and boxes on steroids) online or against AI. Draw your own lines to enclose areas, or try one of the other strategy games in the collection.",
     year: "2024",
-    image: "/images/games/gridlock-cover.jpg",
+    image: "/images/games/gridlock-cover.webp",
     imageFocus: "bottom",
     colours: { background: "#191719", ink: "#ece6db", accent: "#ff4f7f", accentInk: "#2a0410" },
     tags: ["Unity", "C#", "Netcode for GameObjects", "Minimax"],
@@ -125,7 +125,7 @@ const allGames: Game[] = [
     platform: "pc",
     description: "Make a graph formula to dodge obstacles and get to the end.",
     year: "2025",
-    image: "/images/games/foriom-cover.jpg",
+    image: "/images/games/foriom-cover.webp",
     colours: { background: "#0d3138", ink: "#e6f6f7", accent: "#e8365d", accentInk: "#1c0208" },
     demo: "foriom",
     tags: ["Unity", "Game Jam"],

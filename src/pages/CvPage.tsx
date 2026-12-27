@@ -7,7 +7,6 @@ import { SKILLS_DATA } from "../data/skills";
 import { SOCIALS_DATA } from "../data/socials";
 import { colourVars, gameToCard, projectToCard } from "../lib/cards";
 import { cx } from "../lib/cx";
-import { thumbnailFor } from "../lib/image";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { Button } from "../components/Button/Button";
 import { Footer } from "../components/Footer/Footer";
@@ -111,7 +110,7 @@ const PROOF: Record<string, Proof> = {
       <>
         <div className={styles.photos}>
           {PHOTOS_DATA.featured.filter(({ title }) => PHOTOS.includes(title)).map(({ id, image, alt }) => (
-            <img key={id} src={encodeURI(thumbnailFor(image))} alt={alt} />
+            <img key={id} src={encodeURI(image)} alt={alt} />
           ))}
         </div>
         <Button href="https://photos.dexo.games/">View all photos</Button>

@@ -24,7 +24,7 @@ writeFileSync(new URL("index.html", dist), render("", template));
 
 // The CV gets a page of its own, so it opens and shares like one.
 let cv = replace(template, "Dexter Smith | Software Engineering Portfolio", "Dexter Smith | CV");
-cv = replace(cv, '<link rel="canonical" href="https://www.dexo.games/">', '<link rel="canonical" href="https://www.dexo.games/cv/">');
-cv = replace(cv, '<meta property="og:url" content="https://www.dexo.games/">', '<meta property="og:url" content="https://www.dexo.games/cv/">');
+cv = replace(cv, '<link rel="canonical" href="https://dexo.games/">', '<link rel="canonical" href="https://dexo.games/cv/">');
+cv = replace(cv, '<meta property="og:url" content="https://dexo.games/">', '<meta property="og:url" content="https://dexo.games/cv/">');
 mkdirSync(new URL("cv/", dist), { recursive: true });
 writeFileSync(new URL("cv/index.html", dist), render("/cv", cv));

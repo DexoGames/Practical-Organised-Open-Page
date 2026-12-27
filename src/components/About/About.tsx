@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PROFILE_DATA } from "../../data/profile";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cx } from "../../lib/cx";
+import { Icon } from "../Icon/Icon";
 import { SectionBand, sectionColours } from "../SectionBand/SectionBand";
 import { Skills } from "../Skills/Skills";
 import styles from "./About.module.css";
@@ -28,7 +29,7 @@ export function About() {
                 onClick={() => setOpen(open === i ? -1 : i)}
               >
                 {title}
-                <i className="fas fa-plus" aria-hidden="true"></i>
+                <Icon name="plus" />
               </button>
             </h3>
             <div id={`experience-${i}`} className={styles.fold}>

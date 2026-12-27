@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { SECTIONS } from "../../data/sections";
 import { useNavBrandTyper } from "../../hooks/useNavBrandTyper";
 import { cx } from "../../lib/cx";
+import { Icon } from "../Icon/Icon";
 import { useSlidingTabs } from "./useSlidingTabs";
 import styles from "./Navbar.module.css";
 
@@ -49,7 +50,7 @@ export function Navbar({ variant = "home" }: NavbarProps) {
             onBlur={() => setFocused(-1)}
           >
             <span className={cx(styles.mark, focused === i && styles.focused)}>
-              <i className={`fas ${icon}`} aria-hidden="true"></i>
+              <Icon name={icon} />
               <span>{label}</span>
             </span>
           </a>
@@ -62,7 +63,7 @@ export function Navbar({ variant = "home" }: NavbarProps) {
             {SECTIONS.map(({ id, label, icon }, i) => (
               <a key={id} href={`/#${id}`} tabIndex={-1} data-waiting>
                 <span className={cx(styles.mark, focused === i && styles.focused)}>
-                  <i className={`fas ${icon}`}></i>
+                  <Icon name={icon} />
                   <span>{label}</span>
                 </span>
               </a>

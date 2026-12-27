@@ -9,8 +9,8 @@ import { resolve } from "node:path";
 const CSP =
   "default-src 'self'; " +
   "script-src 'self' 'unsafe-inline'; " +
-  "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; " +
-  "font-src 'self' https://cdnjs.cloudflare.com; " +
+  "style-src 'self' 'unsafe-inline'; " +
+  "font-src 'self'; " +
   "img-src 'self' data: https:; " +
   "connect-src 'self';";
 

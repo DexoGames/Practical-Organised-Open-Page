@@ -1,0 +1,14 @@
+/* :where keeps these weaker than the styles of whatever the icon is in */
+:where(.icon) {
+    display: inline-block;
+    line-height: 1;
+    vertical-align: -0.125em;
+}
+
+.icon > svg {
+    display: block;
+    width: auto;
+    height: 1em;
+    margin-inline: auto;
+    fill: currentColor;
+}

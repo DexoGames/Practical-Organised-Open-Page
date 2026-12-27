@@ -1,6 +1,9 @@
 import type { PhotosData } from "../types/content";
 
-// Each photo lives twice under public/images/photos/<category>/: a small
+// The featured photos are 600px tall, twice the size the home page shows them.
+// They wait to load, so each one's size is listed to keep its place.
+//
+// Each gallery photo lives twice under public/images/photos/gallery/: a small
 // `thumbnails/<name>` used in grids and strips, and the `full/<name>` shown in
 // the lightbox. `image` always points at the full version — the thumbnail path
 // is derived from it via thumbnailFor() (src/lib/image.ts).
@@ -10,25 +13,25 @@ import type { PhotosData } from "../types/content";
 // regardless of file order.
 export const PHOTOS_DATA: PhotosData = {
   featured: [
-    { id: "featured13", title: "The Spooked Sheep", image: "/images/photos/featured/The Spooked Sheep.webp", alt: "The Spooked Sheep", dateTaken: "2025-07-27" },
-    { id: "featured16", title: "Felix", image: "/images/photos/featured/Felix.webp", alt: "Felix", dateTaken: "2026-04-06" },
-    { id: "featured1", title: "A Showdown", image: "/images/photos/featured/A Showdown.webp", alt: "A Showdown", dateTaken: "2025-08-29" },
-    { id: "featured18", title: "Dat Bass", image: "/images/photos/featured/Dat Bass.webp", alt: "Dat Bass", dateTaken: "2026-06-10" },
-    { id: "featured19", title: "Saxyphone", image: "/images/photos/featured/Saxyphone.webp", alt: "Saxyphone", dateTaken: "2026-06-10" },
-    { id: "featured20", title: "Barrie", image: "/images/photos/featured/Barrie.webp", alt: "Barrie", dateTaken: "2026-06-10" },
-    { id: "featured21", title: "Peep Into The Garden", image: "/images/photos/featured/Peep Into The Garden.webp", alt: "Peep Into The Garden", dateTaken: "2026-06-27" },
-    { id: "featured14", title: "Amster-Damn", image: "/images/photos/featured/Amster-Damn.webp", alt: "Amster-Damn", dateTaken: "2026-03-22" },
-    { id: "featured17", title: "Zoooom", image: "/images/photos/featured/Zoooom.webp", alt: "Zoooom", dateTaken: "2026-06-13" },
-    { id: "featured2", title: "Cloudy Sunshine", image: "/images/photos/featured/Cloudy Sunshine.webp", alt: "Cloudy Sunshine", dateTaken: "2025-07-16" },
-    { id: "featured3", title: "Deep Wheat", image: "/images/photos/featured/Deep Wheat.webp", alt: "Deep Wheat", dateTaken: "2025-09-08" },
-    { id: "featured4", title: "Floating Leaves", image: "/images/photos/featured/Floating Leaves.webp", alt: "Floating Leaves", dateTaken: "2025-12-03" },
-    { id: "featured5", title: "Human", image: "/images/photos/featured/Human.webp", alt: "Human", dateTaken: "2025-05-12" },
-    { id: "featured15", title: "Strutting", image: "/images/photos/featured/Strutting.webp", alt: "Strutting", dateTaken: "2026-03-22" },
-    { id: "featured6", title: "Le Cathedral", image: "/images/photos/featured/Le Cathedral.webp", alt: "Le Cathedral", dateTaken: "2025-08-31" },
-    { id: "featured7", title: "Le Tower", image: "/images/photos/featured/Le Tower.webp", alt: "Le Tower", dateTaken: "2025-08-31" },
-    { id: "featured8", title: "Mossy Cobble", image: "/images/photos/featured/Mossy Cobble.webp", alt: "Mossy Cobble", dateTaken: "2025-07-29" },
-    { id: "featured10", title: "Strasbourg 2025", image: "/images/photos/featured/Strasbourg 2025.webp", alt: "Strasbourg 2025", dateTaken: "2025-08-31" },
-    { id: "featured12", title: "The Estuary", image: "/images/photos/featured/The Estuary.webp", alt: "The Estuary", dateTaken: "2025-07-29" },
+    { id: "featured13", title: "The Spooked Sheep", image: "/images/photos/featured/The Spooked Sheep.webp", width: 800, height: 600, alt: "The Spooked Sheep", dateTaken: "2025-07-27" },
+    { id: "featured16", title: "Felix", image: "/images/photos/featured/Felix.webp", width: 450, height: 600, alt: "Felix", dateTaken: "2026-04-06" },
+    { id: "featured1", title: "A Showdown", image: "/images/photos/featured/A Showdown.webp", width: 1309, height: 600, alt: "A Showdown", dateTaken: "2025-08-29" },
+    { id: "featured18", title: "Dat Bass", image: "/images/photos/featured/Dat Bass.webp", width: 900, height: 600, alt: "Dat Bass", dateTaken: "2026-06-10" },
+    { id: "featured19", title: "Saxyphone", image: "/images/photos/featured/Saxyphone.webp", width: 900, height: 600, alt: "Saxyphone", dateTaken: "2026-06-10" },
+    { id: "featured20", title: "Barrie", image: "/images/photos/featured/Barrie.webp", width: 400, height: 600, alt: "Barrie", dateTaken: "2026-06-10" },
+    { id: "featured21", title: "Peep Into The Garden", image: "/images/photos/featured/Peep Into The Garden.webp", width: 900, height: 600, alt: "Peep Into The Garden", dateTaken: "2026-06-27" },
+    { id: "featured14", title: "Amster-Damn", image: "/images/photos/featured/Amster-Damn.webp", width: 800, height: 600, alt: "Amster-Damn", dateTaken: "2026-03-22" },
+    { id: "featured17", title: "Zoooom", image: "/images/photos/featured/Zoooom.webp", width: 800, height: 600, alt: "Zoooom", dateTaken: "2026-06-13" },
+    { id: "featured2", title: "Cloudy Sunshine", image: "/images/photos/featured/Cloudy Sunshine.webp", width: 800, height: 600, alt: "Cloudy Sunshine", dateTaken: "2025-07-16" },
+    { id: "featured3", title: "Deep Wheat", image: "/images/photos/featured/Deep Wheat.webp", width: 800, height: 600, alt: "Deep Wheat", dateTaken: "2025-09-08" },
+    { id: "featured4", title: "Floating Leaves", image: "/images/photos/featured/Floating Leaves.webp", width: 600, height: 600, alt: "Floating Leaves", dateTaken: "2025-12-03" },
+    { id: "featured5", title: "Human", image: "/images/photos/featured/Human.webp", width: 800, height: 600, alt: "Human", dateTaken: "2025-05-12" },
+    { id: "featured15", title: "Strutting", image: "/images/photos/featured/Strutting.webp", width: 800, height: 600, alt: "Strutting", dateTaken: "2026-03-22" },
+    { id: "featured6", title: "Le Cathedral", image: "/images/photos/featured/Le Cathedral.webp", width: 450, height: 600, alt: "Le Cathedral", dateTaken: "2025-08-31" },
+    { id: "featured7", title: "Le Tower", image: "/images/photos/featured/Le Tower.webp", width: 450, height: 600, alt: "Le Tower", dateTaken: "2025-08-31" },
+    { id: "featured8", title: "Mossy Cobble", image: "/images/photos/featured/Mossy Cobble.webp", width: 800, height: 600, alt: "Mossy Cobble", dateTaken: "2025-07-29" },
+    { id: "featured10", title: "Strasbourg 2025", image: "/images/photos/featured/Strasbourg 2025.webp", width: 450, height: 600, alt: "Strasbourg 2025", dateTaken: "2025-08-31" },
+    { id: "featured12", title: "The Estuary", image: "/images/photos/featured/The Estuary.webp", width: 800, height: 600, alt: "The Estuary", dateTaken: "2025-07-29" },
   ],
   gallery: [
     { id: "gallery1", title: "IMG_6853", image: "/images/photos/gallery/full/IMG_6853.webp", alt: "IMG_6853", dateTaken: "2026-06-27" },

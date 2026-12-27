@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { cx } from "../../../lib/cx";
+import { Icon } from "../../Icon/Icon";
 import { PAUL, PLAYERS, PlayAgain, YOU } from "./Players";
 import styles from "./Undercut.module.css";
 
@@ -91,7 +92,7 @@ export function Undercut() {
             {numbers[i]}
           </b>
         ))}
-        {stage !== "reveal" && taker !== null && <i className={cx("fas fa-crown", styles.crown)} style={{ left: across(numbers[taker]) }} aria-hidden="true" />}
+        {stage !== "reveal" && taker !== null && <Icon name="crown" className={styles.crown} style={{ left: across(numbers[taker]) }} />}
       </div>
 
       <p className={cx(styles.status, numbers[YOU] > 0 && styles.result)} style={{ "--player": taker === null ? "#e8b923" : PLAYERS[taker].colour } as CSSProperties} role="status">
@@ -109,7 +110,7 @@ export function Undercut() {
               const by = number - numbers[YOU];
               return (
                 <button key={by} type="button" aria-disabled={stage !== "pick"} data-by={by} onClick={() => pick(number)}>
-                  <i className={cx("fas", by < 0 ? "fa-caret-down" : by > 0 ? "fa-caret-up" : "fa-minus")} aria-hidden="true" />
+                  <Icon name={by < 0 ? "caret-down" : by > 0 ? "caret-up" : "minus"} />
                   {number}
                 </button>
               );

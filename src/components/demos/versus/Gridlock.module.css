@@ -104,6 +104,8 @@
     animation: pulse 1.2s ease-in-out infinite;
 }
 
+:global([data-away]) :is(.ring, .target rect) { animation: none; }
+
 .target .press {
     fill: transparent;
     stroke: none;

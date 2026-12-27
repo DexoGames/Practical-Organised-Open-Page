@@ -1,6 +1,7 @@
 import { useEffect, type MouseEvent } from "react";
 import type { Photo } from "../../types/content";
 import { placeholderOnError } from "../../lib/image";
+import { Icon } from "../Icon/Icon";
 import styles from "./Lightbox.module.css";
 
 interface LightboxProps {
@@ -48,7 +49,7 @@ export function Lightbox({ photos, index, onIndexChange, onClose }: LightboxProp
           onClick={goPrev}
           aria-label="Previous"
         >
-          <i className="fas fa-chevron-left"></i>
+          <Icon name="chevron-left" />
         </button>
         <img
           src={encodeURI(photo.image)}
@@ -60,7 +61,7 @@ export function Lightbox({ photos, index, onIndexChange, onClose }: LightboxProp
           onClick={goNext}
           aria-label="Next"
         >
-          <i className="fas fa-chevron-right"></i>
+          <Icon name="chevron-right" />
         </button>
         <p className={styles.caption}>
           {new Date(photo.dateTaken + "T00:00:00").toLocaleDateString("en-GB", {

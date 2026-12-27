@@ -4,6 +4,7 @@ import { PROJECTS_DATA } from "../../data/projects";
 import { gameToCard, projectToCard, type CardModel } from "../../lib/cards";
 import { cx } from "../../lib/cx";
 import { ColourChips } from "../ColourChips/ColourChips";
+import { Icon } from "../Icon/Icon";
 import { ProjectInfo } from "../ProjectInfo/ProjectInfo";
 import { ProjectMedia } from "../ProjectMedia/ProjectMedia";
 import { SectionBand, sectionColours } from "../SectionBand/SectionBand";
@@ -142,10 +143,10 @@ export function FeaturedSlider() {
       <div className={styles.controls}>
         <div className={styles.btns}>
           <button type="button" className="wonk" aria-controls="featured-slides" aria-label="Previous featured project" onClick={() => choose(index - 1)}>
-            <i className="fas fa-arrow-left" aria-hidden="true"></i>
+            <Icon name="arrow-left" />
           </button>
           <button type="button" className="wonk" aria-controls="featured-slides" aria-label="Next featured project" onClick={() => choose(index + 1)}>
-            <i className="fas fa-arrow-right" aria-hidden="true"></i>
+            <Icon name="arrow-right" />
           </button>
         </div>
         <span className={styles.counter} aria-label={`Slide ${index + 1} of ${count}`}>

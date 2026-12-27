@@ -9,6 +9,11 @@ export function thumbnailFor(image: string): string {
   return image.replace("/full/", "/thumbnails/");
 }
 
+/** Every cover comes in two widths: 1600px, and 1200px for phones, named "…-small". */
+export function smallCoverFor(image: string): string {
+  return image.replace(".webp", "-small.webp");
+}
+
 /**
  * onError handler that swaps a broken image for a placeholder. Guards against an
  * infinite loop if the placeholder itself fails.
@@ -17,6 +22,7 @@ export function placeholderOnError(title: string, size = "400x400") {
   return (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
     if (img.src.startsWith("https://via.placeholder.com/")) return;
+    img.removeAttribute("srcset");
     img.src = `https://via.placeholder.com/${size}?text=${encodeURIComponent(title)}`;
   };
 }

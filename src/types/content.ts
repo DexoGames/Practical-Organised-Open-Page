@@ -1,6 +1,8 @@
 // Shared content types. The data files in src/data/* are the single source of
 // truth for site content — edit those to update the site.
 
+import type { IconName } from "../components/Icon/icons";
+
 export interface ProjectLinks {
   /** Game: store / play link. Project: primary play link. */
   play?: string;
@@ -14,8 +16,8 @@ export interface ProjectLinks {
 
 export interface Badge {
   text: string;
-  /** Font Awesome icon class, e.g. "fa-trophy". Defaults to "fa-star". */
-  icon?: string;
+  /** Defaults to a star. */
+  icon?: IconName;
 }
 
 export type Platform = "mobile" | "pc";
@@ -96,8 +98,14 @@ export interface Photo {
   dateTaken: string;
 }
 
+/** A photo on the home page. Its size is needed before it loads. */
+export interface FeaturedPhoto extends Photo {
+  width: number;
+  height: number;
+}
+
 export interface PhotosData {
-  featured: Photo[];
+  featured: FeaturedPhoto[];
   gallery: Photo[];
 }
 
@@ -126,7 +134,7 @@ export interface Social {
   id: string;
   name: string;
   url: string;
-  /** Font Awesome class, or an image path when customImage is true. */
-  icon: string;
-  customImage?: boolean;
+  icon?: IconName;
+  /** Used instead of an icon. */
+  image?: string;
 }

@@ -6,7 +6,7 @@ export const PROJECTS_DATA: Project[] = [
     title: "Versus",
     subtext: "Browser Strategy Games",
     description:
-      "Play three strategy games in your browser.",
+      "Claim territory in Gridlock, build words in Spellout or outguess everyone in Undercut. Play against the computer, on one screen or online with friends, then look back over your Gridlock games move by move.",
     image: "/images/projects/versus-cover.webp",
     screenshot: {
       alt: "A three-player game of Gridlock on Versus, with teal, purple and pink lines claiming areas of a dotted grid.",

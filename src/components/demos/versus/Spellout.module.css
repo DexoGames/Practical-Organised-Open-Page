@@ -143,6 +143,8 @@
     cursor: default;
 }
 
+:global([data-away]) .cursor { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
     .tile, .tile.won, .cursor, .bust, .stamp { animation: none; }
 }
