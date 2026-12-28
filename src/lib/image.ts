@@ -9,9 +9,10 @@ export function thumbnailFor(image: string): string {
   return image.replace("/full/", "/thumbnails/");
 }
 
-/** Every cover comes in two widths: 1600px, and 1200px for phones, named "…-small". */
-export function smallCoverFor(image: string): string {
-  return image.replace(".webp", "-small.webp");
+/** Photo-like covers come in two widths: 1600px, and 1200px for phones, named "…-small". SVG covers need only one file. */
+export function coverSrcSet(image: string): string | undefined {
+  if (image.endsWith(".svg")) return undefined;
+  return `${image.replace(".webp", "-small.webp")} 1200w, ${image} 1600w`;
 }
 
 /**

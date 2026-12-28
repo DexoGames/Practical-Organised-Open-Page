@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useNear } from "../../hooks/useNear";
 import type { CardModel } from "../../lib/cards";
 import { cx } from "../../lib/cx";
-import { placeholderOnError, smallCoverFor } from "../../lib/image";
+import { placeholderOnError, coverSrcSet } from "../../lib/image";
 import { Demo } from "../demos/Demo";
 import styles from "./ProjectMedia.module.css";
 
@@ -21,7 +21,7 @@ export function ProjectMedia({ card, priority = false, className }: ProjectMedia
     <img
       className={styles.cover}
       loading={priority ? "eager" : "lazy"}
-      srcSet={`${smallCoverFor(card.image)} 1200w, ${card.image} 1600w`}
+      srcSet={coverSrcSet(card.image)}
       sizes="(max-width: 820px) 100vw, 61vw"
       src={card.image}
       alt={card.screenshot?.alt ?? ""}

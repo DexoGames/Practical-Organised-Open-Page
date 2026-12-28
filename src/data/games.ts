@@ -74,7 +74,7 @@ const allGames: Game[] = [
     description:
       "Use a wide variety of shapes to stack your way to the finish line.",
     year: "2023",
-    image: "/images/games/pileup-cover.webp",
+    image: "/images/games/pileup-cover.svg",
     colours: { background: "#8ecbdd", ink: "#0c2733", accent: "#ef4f23", accentInk: "#1d0500" },
     tags: ["Unity", "Online Leaderboards"],
     featured: true,
@@ -91,7 +91,7 @@ const allGames: Game[] = [
     platform: "mobile",
     description:
       "Climb up a 4-sided beanstalk, switching the sides and avoiding the birds.",
-    image: "/images/games/beanstalk-cover.webp",
+    image: "/images/games/beanstalk-cover.svg",
     year: "2022",
     colours: { background: "#22c21a", ink: "#04210a", accent: "#07330e", accentInk: "#eaffe6" },
     tags: ["Unity", "Online Multiplayer", "Pixel Art"],
@@ -146,7 +146,7 @@ const allGames: Game[] = [
     description:
       "Dodge the drum beat as it endlessly loops, getting more and more complex every time.",
     year: "2023",
-    image: "/images/games/beat-repeat-cover.webp",
+    image: "/images/games/beat-repeat-cover.svg",
     imageFocus: "top",
     colours: { background: "#17a3a2", ink: "#021a1b", accent: "#7d1531", accentInk: "#fff" },
     tags: ["Unity", "Game Jam"],
