@@ -47,6 +47,26 @@ const allGames: Game[] = [
     },
   },
   {
+    id: "chess-2",
+    title: "Chess 2",
+    genre: "Strategy",
+    platform: "mobile",
+    description:
+      "Chess with a whole new cast, like Archers that shoot across the board and Fools that vault over a line of pieces. Play against the computer, or online with friends.",
+    year: "2023",
+    image: "/images/games/chess-2-cover.webp",
+    screenshot: {
+      alt: "Chess 2’s board with a mix of new pieces on both sides, and the squares the Archer can walk to or shoot at.",
+      background: "#17222a",
+    },
+    colours: { background: "#425680", ink: "#f2f5fb", accent: "#bfd2ff", accentInk: "#141c30" },
+    demo: "chess-2",
+    tags: ["Unity", "C#", "Online Multiplayer", "Minimax"],
+    featured: false,
+    inDevelopment: true,
+    links: {},
+  },
+  {
     id: "game1",
     title: "Pile Up 2",
     genre: "Physics-Based Puzzle",

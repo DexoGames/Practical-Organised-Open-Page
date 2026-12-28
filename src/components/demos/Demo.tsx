@@ -11,6 +11,7 @@ const DEMOS: Record<DemoId, ComponentType> = {
   "pub-team": lazy(() => import("./PubTeamDemo")),
   foriom: lazy(() => import("./ForiomDemo")),
   "shot-in-the-dark": lazy(() => import("./ShotInTheDarkDemo")),
+  "chess-2": lazy(() => import("./Chess2Demo")),
 };
 
 interface DemoProps {

@@ -1,0 +1,357 @@
+.demo.demo {
+    /* the game's Midnight board, and its Pieces page behind it */
+    --light: #a3b1cc;
+    --dark: #465470;
+    --frame: #1c2333;
+    --lit: #f1f3f7;
+    --glow: #b3cdff;
+    --pale: #bac4d9;
+    --deep: #1f2632;
+
+    /* how much room the words have, beside the board or below it */
+    --words: 78px;
+    --edge: clamp(8px, 2.2cqmin, 18px);
+    --gap: clamp(8px, 2.2cqmin, 18px);
+    --rim: clamp(3px, 0.7cqmin, 6px);
+    --size: min(100cqw - 2 * var(--edge) - 2 * var(--rim), 100cqh - 2 * var(--edge) - 2 * var(--rim) - var(--gap) - var(--words));
+
+    overflow: hidden;
+    background: #17222a;
+    color: #fff;
+    font-family: "Human Sans", var(--font-text);
+    font-weight: 700;
+}
+
+/* the blurred chessboard the game has behind everything */
+.demo.demo::before {
+    content: "";
+    position: absolute;
+    inset: -20px;
+    background: repeating-conic-gradient(#1f2e37 0 25%, #131c22 0 50%) center / 88px 88px;
+    filter: blur(5px);
+}
+
+.screen {
+    position: relative;
+    display: grid;
+    grid-template: auto var(--words) / calc(100cqw - 2 * var(--edge));
+    place-content: center;
+    justify-items: center;
+    gap: var(--gap);
+    height: 100%;
+}
+
+.frame {
+    width: calc(var(--size) + 2 * var(--rim));
+    padding: var(--rim);
+    border-radius: calc(var(--rim) * 1.2);
+    background: var(--frame);
+}
+
+.board {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    container-type: size;
+}
+
+/* One drawing rather than repeated backgrounds, which don't quite line up at some sizes */
+.board > .squares {
+    width: 100%;
+    height: 100%;
+    transform: none;
+    background: var(--light);
+    shape-rendering: crispEdges;
+}
+
+/* everything on the board sits on a square, counted from the top left */
+.board > * {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12.5%;
+    height: 12.5%;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+}
+
+.file,
+.rank {
+    display: flex;
+    padding: 0.35cqw 0.6cqw;
+    color: var(--light);
+    font-size: 2.1cqw;
+    line-height: 1.1;
+    pointer-events: none;
+}
+
+.file { align-items: flex-end; justify-content: flex-end; }
+.file:nth-child(odd), .rank:nth-child(odd) { color: var(--dark); }
+
+/* --- where a piece can go --- */
+.mark {
+    color: #a8b6cf;
+    pointer-events: none;
+}
+
+.mark.onLight { color: #435069; }
+
+button.mark { pointer-events: auto; }
+
+.mark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: arrive 0.16s ease-out;
+}
+
+/* a dot or a solid corner */
+.mark circle,
+.mark path[d$="Z"] { fill: currentColor; stroke: none; }
+
+.chosen { background: #f1f3f74d !important; color: var(--lit); }
+.chosen svg { animation: none; }
+.mark.chosen path { fill: none; stroke: currentColor; stroke-linejoin: miter; }
+
+@media (hover: hover) {
+    button.mark:hover { background: #ffffff2e; }
+}
+
+@keyframes arrive {
+    from { opacity: 0; transform: scale(0.6); }
+}
+
+/* --- pieces --- */
+.piece {
+    cursor: grab;
+    touch-action: none; /* dragging a piece shouldn't scroll the page */
+    transition: transform 0.25s cubic-bezier(0.45, 0, 0.55, 1), opacity 0.15s ease 0.18s, visibility 0s;
+}
+
+.piece > img {
+    position: absolute;
+    inset: 4%;
+    width: 92%;
+    height: 92%;
+    transition: scale 0.12s ease;
+}
+
+.piece:focus-visible,
+.mark:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+}
+
+/* slides over anything in its way */
+.piece[aria-pressed="true"] { z-index: 1; }
+
+.piece.held {
+    z-index: 2;
+    cursor: grabbing;
+    transition: none;
+}
+
+.held > img { scale: 1.25; }
+
+.taken {
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 0.18s, 0.33s;
+}
+
+.taken > img { scale: 0.6; transition-delay: 0.18s; }
+
+.changed { animation: hop 0.35s ease 0.2s; }
+
+@keyframes hop {
+    35% { transform: scale(1.3); }
+    70% { transform: scale(0.94); }
+}
+
+/* made stronger by who is beside it: lit from below, and wearing what it moves like */
+.strong::before {
+    content: "";
+    position: absolute;
+    inset: 42% -4% -4%;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    opacity: 0.85;
+    animation: arrive 0.3s ease;
+}
+
+.medal {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 40%;
+    height: 40%;
+    border: max(1px, 0.3cqw) solid var(--pale);
+    border-radius: 50%;
+    background: var(--deep);
+    animation: arrive 0.3s ease 0.15s backwards;
+}
+
+.black .medal { border-color: var(--deep); background: var(--pale); }
+
+.medal img { width: 100%; height: 100%; padding: 9%; }
+
+/* turns a Berserker has left to rest */
+.rest {
+    position: absolute;
+    inset: 4% 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 5%;
+}
+
+.rest b {
+    width: 12%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 max(1px, 0.2cqw) var(--deep);
+}
+
+/* the Archer's arrow */
+.board > .shot {
+    opacity: 0;
+    pointer-events: none;
+    animation: shoot 0.25s ease-in;
+}
+
+.shot::before {
+    content: "";
+    position: absolute;
+    inset: 38%;
+    border-radius: 50%;
+    background: var(--lit);
+}
+
+@keyframes shoot {
+    0%, 95% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc((var(--x) + var(--dx)) * 100%), calc((var(--y) + var(--dy)) * 100%)); }
+}
+
+/* --- what you're looking at --- */
+.info {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 0;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: linear-gradient(#ffffff24, #ffffff12);
+    box-shadow: inset 0 1px #ffffff3d;
+}
+
+.portrait { width: 44px; height: 44px; }
+
+.words h4 {
+    font-size: clamp(15px, 2.6cqw, 21px);
+    line-height: 1.15;
+}
+
+.words p {
+    color: #d5dbe6;
+    font-size: clamp(12px, 2.1cqw, 16px);
+    line-height: 1.25;
+}
+
+.reset {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 40px;
+    min-height: 40px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(#ffffff52, #ffffff2b);
+    box-shadow: inset 0 1px #ffffff70;
+    transition: opacity 0.2s ease, visibility 0s, background 0.15s ease;
+}
+
+.reset.reset { border-radius: 12px; }
+
+.reset:disabled {
+    opacity: 0;
+    visibility: hidden;
+}
+
+@media (hover: hover) {
+    .reset:hover { background: linear-gradient(#ffffff70, #ffffff40); }
+}
+
+.reset svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 16;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.reset span { display: none; }
+
+/* --- wider than it is tall: the words go beside the board --- */
+@container (min-aspect-ratio: 11 / 10) {
+    .screen {
+        --words: clamp(74px, 27cqw, 260px);
+        --size: min(100cqh - 2 * var(--edge) - 2 * var(--rim), 100cqw - 2 * var(--edge) - 2 * var(--rim) - var(--gap) - var(--words));
+        grid-template: calc(var(--size) + 2 * var(--rim)) / calc(var(--size) + 2 * var(--rim)) var(--words);
+    }
+
+    .info {
+        grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+        gap: clamp(8px, 2.4cqh, 16px);
+        padding: clamp(8px, 2cqw, 18px);
+    }
+
+    .portrait {
+        width: 100%;
+        height: 100%;
+        max-height: 32cqh;
+        object-fit: contain;
+    }
+
+    .words h4 { font-size: clamp(14px, 3cqw, 26px); }
+
+    .words p {
+        min-height: 8.1em; /* six lines, the most any piece needs, so nothing shifts */
+        margin-top: 6px;
+        font-size: clamp(12px, 1.9cqw, 16px);
+        line-height: 1.35;
+    }
+
+    .reset span { display: inline; }
+}
+
+/* the piece is already lit up on the board, so its words can have the room */
+@container (max-aspect-ratio: 11 / 10) and (max-width: 460px) {
+    .portrait { display: none; }
+    .info { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* a small phone, with only room for a name */
+@container (min-aspect-ratio: 11 / 10) and (max-width: 460px) {
+    .screen { --words: 74px; }
+    .info { padding: 8px 3px; text-align: center; }
+    .reset { margin: 0 6px; }
+    .words h4 { font-size: 11px; }
+    .words p, .reset span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .demo *, .demo *::before {
+        animation-duration: 0.01s !important;
+        transition-duration: 0s !important;
+    }
+}

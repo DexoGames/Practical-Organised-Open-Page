@@ -130,6 +130,14 @@ body {
     font-display: swap;
 }
 
+/* Chess 2's own font, for its demo */
+@font-face {
+    font-family: "Human Sans";
+    src: url("/fonts/human-sans-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
 h1, h2, h3 {
     font-family: var(--font-display);
     font-weight: 900;
