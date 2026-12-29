@@ -3,21 +3,53 @@ import { cx } from "../../lib/cx";
 import { DemoBox } from "./DemoBox";
 import styles from "./LyrikDemo.module.css";
 
-// Beatles songs, from the biggest hits to a deep cut. Real lyrics are under
-// copyright, so the words are clues about each song instead.
-const SONGS = [
-  { title: "Here Comes the Sun", words: "winter finally packs up and George feels warm again", seed: 5 },
-  { title: "Eleanor Rigby", words: "sad strings play for a lonely churchgoer nobody visits", seed: 4 },
-  { title: "Norwegian Wood", words: "while a sitar plays John spends the night in her tub", seed: 1 },
-  { title: "Rocky Raccoon", words: "a cowboy loses his girl then loses the shootout too", seed: 1 },
-  { title: "Hey Bulldog", words: "a piano riff barks and two Beatles howl back", seed: 1 },
+/** Beatles songs, from the biggest hits to a deep cut. Ids are the real game's. */
+const PICKS = [
+  { id: "the-beatles/here-comes-the-sun", title: "Here Comes the Sun" },
+  { id: "the-beatles/eleanor-rigby", title: "Eleanor Rigby" },
+  { id: "the-beatles/norwegian-wood-this-bird-has-flown", title: "Norwegian Wood" },
+  { id: "the-beatles/rocky-raccoon", title: "Rocky Raccoon" },
+  { id: "the-beatles/hey-bulldog", title: "Hey Bulldog" },
 ];
+/** The real game's songs. Lyrics are under copyright, so none are kept in this repo. */
+const SONGS_URL = "https://lyrik.dexo.games/data/songs.json";
 const SEED_LENGTH = 3;
 /** Points for each number of words showing, and what a wrong guess leaves of them. */
 const WORD_POINTS: Record<number, number> = { 3: 100, 4: 75, 5: 55, 6: 40, 7: 30 };
 const MAX_WORDS = 7;
 const GUESS_MULTIPLIER = [1, 0.7, 0.45];
 const GUESSES = GUESS_MULTIPLIER.length;
+/** Longer words than this don't fit on a phone. */
+const LONGEST_WORD = 11;
+
+interface Song { title: string; words: string[] }
+
+/** Gets the songs' words first, so the cover stays up until there is a game to play. */
+export async function loadLyrikDemo() {
+  const response = await fetch(SONGS_URL);
+  if (!response.ok) throw new Error(`Lyrik's songs: ${response.status}`);
+  const { songs } = await response.json() as { songs: { id: string; w: string }[] };
+  const picked = PICKS.map(({ id, title }): Song => {
+    const song = songs.find((each) => each.id === id);
+    if (!song) throw new Error(`Lyrik has no ${id}`);
+    return { title, words: song.w.split(" ") };
+  });
+  return { default: () => <LyrikDemo songs={picked} /> };
+}
+
+/** Somewhere to open a song, with room to reveal words on both sides and without giving the title away. */
+function pickStart({ title, words }: Song) {
+  const room = MAX_WORDS - SEED_LENGTH;
+  const name = title.toLowerCase();
+  const starts = words.map((_, i) => i).filter((i) => {
+    const seed = words.slice(i, i + SEED_LENGTH);
+    return i >= room && i + MAX_WORDS <= words.length
+      && new Set(seed).size > 1
+      && !name.includes(seed.join(" ")) && !seed.join(" ").includes(name)
+      && words.slice(i - room, i + MAX_WORDS).every((word) => word.length <= LONGEST_WORD);
+  });
+  return starts[Math.floor(Math.random() * starts.length)];
+}
 
 const points = (words: number, misses: number) => Math.round(WORD_POINTS[words] * (GUESS_MULTIPLIER[misses] ?? 0));
 
@@ -30,12 +62,13 @@ function Chevron({ back = false }: { back?: boolean }) {
 }
 
 /** A practice round: name the song from three words, or pay to see one more. */
-export default function LyrikDemo() {
+function LyrikDemo({ songs }: { songs: Song[] }) {
   const [round, setRound] = useState(0);
-  const song = SONGS[round];
-  const words = song.words.split(" ");
-  const [start, setStart] = useState(song.seed);
-  const [end, setEnd] = useState(song.seed + SEED_LENGTH);
+  const song = songs[round];
+  const { words } = song;
+  const [seed, setSeed] = useState(() => pickStart(song));
+  const [start, setStart] = useState(seed);
+  const [end, setEnd] = useState(seed + SEED_LENGTH);
   const [guess, setGuess] = useState("");
   const [wrong, setWrong] = useState<string[]>([]);
   const [listing, setListing] = useState(false);
@@ -55,7 +88,7 @@ export default function LyrikDemo() {
   const worth = points(shown, wrong.length);
   const cost = shown < MAX_WORDS ? worth - points(shown + 1, wrong.length) : 0;
   const over = won || wrong.length === GUESSES;
-  const matches = SONGS.filter(({ title }) => title.toLowerCase().includes(guess.trim().toLowerCase()));
+  const matches = songs.filter(({ title }) => title.toLowerCase().includes(guess.trim().toLowerCase()));
 
   function choose(title: string) {
     setGuess("");
@@ -65,10 +98,12 @@ export default function LyrikDemo() {
   }
 
   function next() {
-    const following = (round + 1) % SONGS.length;
+    const following = (round + 1) % songs.length;
+    const opening = pickStart(songs[following]);
     setRound(following);
-    setStart(SONGS[following].seed);
-    setEnd(SONGS[following].seed + SEED_LENGTH);
+    setSeed(opening);
+    setStart(opening);
+    setEnd(opening + SEED_LENGTH);
     setWrong([]);
     setWon(false);
   }
@@ -108,8 +143,8 @@ export default function LyrikDemo() {
             {edge(start === 0)}
             <p className={cx(styles.words, shown > 5 && styles.many)}>
               {words.slice(start, end).map((word, i) => {
-                const seed = start + i >= song.seed && start + i < song.seed + SEED_LENGTH;
-                return <span key={`${round}-${start + i}`} className={cx(seed && styles.seed)}>{word}</span>;
+                const free = start + i >= seed && start + i < seed + SEED_LENGTH;
+                return <span key={`${round}-${start + i}`} className={cx(free && styles.seed)}>{word}</span>;
               })}
             </p>
             {edge(end === words.length)}

@@ -5,7 +5,7 @@ import type { DemoId } from "../../types/content";
 const DEMOS: Record<DemoId, ComponentType> = {
   "sr-code": lazy(() => import("./SrCodeDemo")),
   marsupial: lazy(() => import("./MarsupialDemo")),
-  lyrik: lazy(() => import("./LyrikDemo")),
+  lyrik: lazy(() => import("./LyrikDemo").then((demo) => demo.loadLyrikDemo())),
   apexle: lazy(() => import("./ApexleDemo")),
   versus: lazy(() => import("./VersusDemo")),
   "pub-team": lazy(() => import("./PubTeamDemo")),
