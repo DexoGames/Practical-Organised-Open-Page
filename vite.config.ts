@@ -12,7 +12,7 @@ const CSP =
   "style-src 'self' 'unsafe-inline'; " +
   "font-src 'self'; " +
   "img-src 'self' data: https:; " +
-  "connect-src 'self';";
+  "connect-src 'self' https://lyrik.dexo.games/data/songs.json;"; // the Lyrik demo's songs
 
 function injectCspOnBuild(): Plugin {
   return {
