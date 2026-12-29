@@ -5,15 +5,19 @@ import styles from "./LyrikDemo.module.css";
 
 // Made-up songs, so no real lyrics are needed here.
 const SONGS = [
-  { title: "Paper Boats", words: "seven paper boats went under the old bridge", seed: 2 },
-  { title: "Last Bus Home", words: "missed the last bus so we walked home", seed: 2 },
-  { title: "Kitchen Radio", words: "slow dancing beside the kitchen radio all night", seed: 1 },
-  { title: "Lighthouse", words: "keep the lamp burning till my ship comes", seed: 1 },
+  { title: "Paper Boats", words: "we sailed ten paper boats out to sea tonight", seed: 2 },
+  { title: "Last Bus Home", words: "missed the last bus so we walked home singing", seed: 2 },
+  { title: "Kitchen Radio", words: "slow dancing by the kitchen radio all night long", seed: 2 },
+  { title: "Lighthouse", words: "keep the lamp burning till my ship comes in", seed: 1 },
 ];
 const SEED_LENGTH = 3;
-const MAX_WORDS = 6;
-const REVEAL_COST = 25;
-const GUESSES = 3;
+/** Points for each number of words showing, and what a wrong guess leaves of them. */
+const WORD_POINTS: Record<number, number> = { 3: 100, 4: 75, 5: 55, 6: 40, 7: 30 };
+const MAX_WORDS = 7;
+const GUESS_MULTIPLIER = [1, 0.7, 0.45];
+const GUESSES = GUESS_MULTIPLIER.length;
+
+const points = (words: number, misses: number) => Math.round(WORD_POINTS[words] * (GUESS_MULTIPLIER[misses] ?? 0));
 
 function Chevron({ back = false }: { back?: boolean }) {
   return (
@@ -46,7 +50,8 @@ export default function LyrikDemo() {
   }, [wrong]);
 
   const shown = end - start;
-  const worth = Math.max(0, 100 - (shown - SEED_LENGTH) * REVEAL_COST);
+  const worth = points(shown, wrong.length);
+  const cost = shown < MAX_WORDS ? worth - points(shown + 1, wrong.length) : 0;
   const over = won || wrong.length === GUESSES;
   const matches = SONGS.filter(({ title }) => title.toLowerCase().includes(guess.trim().toLowerCase()));
 
@@ -71,39 +76,41 @@ export default function LyrikDemo() {
     return (
       <button
         type="button"
-        className={cx(styles.reveal, styles[side])}
+        className={cx(styles.reveal, styles[side], atEdge && styles.end)}
         disabled={over || atEdge || shown === MAX_WORDS}
         onClick={() => (side === "before" ? setStart(start - 1) : setEnd(end + 1))}
-        aria-label={`Reveal one word ${side}, costs ${REVEAL_COST} points`}
+        aria-label={`Reveal one word ${side}, costs ${cost} points`}
       >
         <Chevron back={side === "before"} />
-        <span>{side}</span>
-        <small>{atEdge ? `song ${side === "before" ? "start" : "end"}` : `−${REVEAL_COST}`}</small>
+        <span>{side === "before" ? "Before" : "After"}</span>
+        <small>{atEdge ? `song ${side === "before" ? "start" : "end"}` : cost ? `−${cost}` : `${MAX_WORDS} max`}</small>
       </button>
     );
   };
+
+  const edge = (stop: boolean) => (stop ? <span className={styles.stop} /> : <span className={styles.edge}>…</span>);
 
   return (
     <DemoBox className={styles.demo}>
       <div className={styles.page}>
         <div className={styles.top}>
-          <b>Practice</b>
+          <span>Practice</span>
           <span role="status">
-            {won ? <em>+{worth}</em> : over ? "Out of guesses" : `Worth ${worth}`}
+            {won ? <em>+{worth}</em> : over ? "Out of guesses" : `worth ${worth}`}
           </span>
         </div>
 
         <div className={styles.stage}>
           {revealButton("before")}
           <div className={styles.tape}>
-            <span className={styles.edge}>…</span>
-            <p className={styles.words}>
+            {edge(start === 0)}
+            <p className={cx(styles.words, shown > 5 && styles.many)}>
               {words.slice(start, end).map((word, i) => {
                 const seed = start + i >= song.seed && start + i < song.seed + SEED_LENGTH;
-                return <span key={`${round}-${start + i}`} className={seed ? styles.seed : styles.extra}>{word}</span>;
+                return <span key={`${round}-${start + i}`} className={cx(seed && styles.seed)}>{word}</span>;
               })}
             </p>
-            <span className={styles.edge}>…</span>
+            {edge(end === words.length)}
           </div>
           {revealButton("after")}
         </div>
@@ -132,7 +139,7 @@ export default function LyrikDemo() {
               onFocus={() => setListing(true)}
               onBlur={() => setListing(false)}
             />
-            <span className={styles.left}>{GUESSES - wrong.length} <small>left</small></span>
+            <span className={cx(styles.left, wrong.length === GUESSES - 1 && styles.low)}>{GUESSES - wrong.length} <small>left</small></span>
             {listing && matches.length > 0 && (
               // Pressing an option must not blur the field first, which would close the list
               <ul className={styles.list} onPointerDown={(event) => event.preventDefault()}>

@@ -1,12 +1,13 @@
-import { useRef, type CSSProperties, type FocusEvent } from "react";
+import { Fragment, useRef, type CSSProperties, type FocusEvent } from "react";
 import type { SectionId } from "../../data/sections";
 import { colourVars, type CardModel } from "../../lib/cards";
 import { cx } from "../../lib/cx";
 import { ColourChips } from "../ColourChips/ColourChips";
-import { ProjectInfo } from "../ProjectInfo/ProjectInfo";
+import { ProjectInfo, ProjectLinks } from "../ProjectInfo/ProjectInfo";
 import { ProjectMedia } from "../ProjectMedia/ProjectMedia";
 import { SectionBand, sectionColours } from "../SectionBand/SectionBand";
 import styles from "./ProjectStack.module.css";
+import { useGrowingNames } from "./useGrowingNames";
 
 /**
  * How each row's sheets are cut, so no two rows look alike. `split` moves the
@@ -38,10 +39,11 @@ interface ProjectStackProps {
  */
 export function ProjectStack({ id, cards }: ProjectStackProps) {
   const stack = useRef<HTMLDivElement>(null);
+  useGrowingNames(stack);
 
   /** Scrolls to where a sheet has just arrived, with nothing on top of it yet. */
   function goTo(index: number, behavior?: ScrollBehavior) {
-    const sheets = [...stack.current!.children] as HTMLElement[];
+    const sheets = [...stack.current!.querySelectorAll("article")];
     // Stuck sheets report where they are stuck, so add up the heights instead.
     const above = sheets.slice(0, index).reduce((sum, sheet) => sum + sheet.offsetHeight, 0);
     // On short screens they don't stick at all, and stop under the top bar.
@@ -55,8 +57,8 @@ export function ProjectStack({ id, cards }: ProjectStackProps) {
 
   /** Tabbing into a sheet that is under another one brings it back out. */
   function uncover(event: FocusEvent<HTMLElement>, index: number) {
-    const { target, currentTarget } = event;
-    const next = currentTarget.nextElementSibling;
+    const { target } = event;
+    const next = stack.current!.querySelectorAll("article")[index + 1];
     if (!next || !target.matches(":focus-visible") || target.closest("h3")) return;
     if (next.getBoundingClientRect().top < target.getBoundingClientRect().bottom) goTo(index, "instant");
   }
@@ -72,20 +74,27 @@ export function ProjectStack({ id, cards }: ProjectStackProps) {
         className={styles.stack}
         style={{ "--rows": Math.ceil(cards.length / 2) } as CSSProperties}
       >
-        {cards.map((card, i) => (
-          <article
-            key={card.id}
-            className={cx(styles.sheet, i % 2 === 1 && styles.second)}
-            style={{ ...colourVars(card), ...cutVars(CUTS[(FIRST_CUT[id] ?? 0) + Math.floor(i / 2)]), "--row": Math.floor(i / 2) } as CSSProperties}
-            onFocus={(event) => uncover(event, i)}
-          >
-            <h3 className={styles.title}>
-              <button type="button" data-blast="text" onClick={() => goTo(i)}>{card.title}</button>
-            </h3>
-            <ProjectMedia card={card} className={cx(styles.media, card.demo === "versus" && styles.snug, "wonk")} />
-            <ProjectInfo card={card} className={styles.info} />
-          </article>
-        ))}
+        {cards.map((card, i) => {
+          const row = Math.floor(i / 2);
+          const colours = { ...colourVars(card), ...cutVars(CUTS[(FIRST_CUT[id] ?? 0) + row]), "--row": row } as CSSProperties;
+          return (
+            <Fragment key={card.id}>
+              <article
+                className={cx(styles.sheet, i % 2 === 1 && styles.second)}
+                style={colours}
+                onFocus={(event) => uncover(event, i)}
+              >
+                <h3 className={styles.title}>
+                  <button type="button" data-blast="text" onClick={() => goTo(i)}><span>{card.title}</span></button>
+                </h3>
+                <ProjectMedia card={card} className={cx(styles.media, card.demo === "versus" && styles.snug, "wonk")} />
+                <ProjectInfo card={card} className={styles.info} />
+              </article>
+              {/* On upright screens the next sheet pushes these up in front of it */}
+              <ProjectLinks card={card} className={cx(styles.riding, i % 2 === 0 && i + 1 < cards.length && styles.paired)} style={colours} />
+            </Fragment>
+          );
+        })}
       </div>
     </section>
   );

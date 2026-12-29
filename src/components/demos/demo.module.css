@@ -2,21 +2,26 @@
    units, so they fit the carousel, any sheet and a phone. */
 .demo {
     /* what the dexo.games apps share */
-    --app-bg: #0d0d0d;
-    --app-panel: #171717;
-    --app-panel-2: #202020;
-    --app-bone: #ece6db;
-    --app-dim: #8f897c;
-    --app-faint: #6f6a5f;
-    --app-line: rgba(236, 230, 219, 0.1);
-    --app-line-strong: rgba(236, 230, 219, 0.22);
+    --app-bg: #161211;
+    --app-panel: #241e1c;
+    --app-panel-2: #3a312e;
+    --app-bone: #f4e8d6;
+    --app-dim: #b0a398;
+    --app-ink: #161211;
+    --app-gold: #ffc94d;
+    --app-good: #6cc276;
+    --app-bad: #f0675c;
+    /* and their slightly crooked blocks */
+    --app-wonk: polygon(0 1.5px, 100% 0, calc(100% - 1.5px) 100%, 1px calc(100% - 1px));
+    --app-wonk-2: polygon(1px 0, 100% 1.5px, calc(100% - 1px) calc(100% - 1px), 0 100%);
+    --app-wonk-big: polygon(0 3px, 100% 0, calc(100% - 2.5px) 100%, 2.5px calc(100% - 2px));
 
     container-type: size;
     position: absolute;
     inset: 0;
     background: var(--app-bg);
     color: var(--app-bone);
-    font-family: var(--font-app-mono);
+    font-family: var(--font-text);
     font-size: 13px;
     line-height: 1.35;
     -webkit-user-select: none;

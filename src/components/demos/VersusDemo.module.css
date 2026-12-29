@@ -3,34 +3,34 @@
     --foot: calc(0.6 * var(--lean, 0px)); /* and the bottom edge, less where the games reach it */
     display: grid;
     grid-template: var(--tabs) minmax(0, 1fr) / minmax(0, 1fr);
-    background: #171717;
+    background: var(--app-panel);
 }
 
 .games {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    background: var(--app-panel-2);
 }
 
 .games button {
     min-width: 0;
-    padding-top: var(--lean, 0px);
+    padding: var(--lean, 0px) 0 0;
     border: 0;
-    border-bottom: 3px solid var(--accent);
-    background: #0d0d0d;
-    color: var(--app-bone);
-    font-family: var(--font-app-display);
-    font-size: clamp(12px, 2.3cqw, 17px);
-    text-transform: uppercase;
-    transition: background 0.15s ease, color 0.15s ease;
+    background: none;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: clamp(16px, 2.9cqw, 23px);
+    letter-spacing: -0.02em;
+    transition: background 0.15s ease;
 }
 
 .games button:not([aria-pressed="true"]):hover {
-    background: #202020;
+    background: color-mix(in srgb, var(--accent) 22%, var(--app-panel-2));
 }
 
 .games [aria-pressed="true"] {
     background: var(--accent);
-    color: var(--accent-ink);
+    color: var(--app-ink);
 }
 
 .games button:focus-visible {

@@ -6,9 +6,9 @@ import { Undercut } from "./versus/Undercut";
 import styles from "./VersusDemo.module.css";
 
 const GAMES = [
-  { name: "Gridlock", Game: Gridlock, accent: "#ff5a36", ink: "#2a0f06" },
-  { name: "Spellout", Game: Spellout, accent: "#3aabff", ink: "#061625" },
-  { name: "Undercut", Game: Undercut, accent: "#3f9c62", ink: "#ecf7f0" },
+  { name: "Gridlock", Game: Gridlock, accent: "#df414f" },
+  { name: "Spellout", Game: Spellout, accent: "#55a3dc" },
+  { name: "Undercut", Game: Undercut, accent: "#5dab66" },
 ];
 
 /** All three Versus games, one against one with the computer. */
@@ -19,19 +19,19 @@ export default function VersusDemo() {
   return (
     <DemoBox className={styles.demo}>
       <div className={styles.games} role="group" aria-label="Game">
-        {GAMES.map(({ name, accent, ink }, i) => (
+        {GAMES.map(({ name, accent }, i) => (
           <button
             key={name}
             type="button"
             aria-pressed={i === playing}
-            style={{ "--accent": accent, "--accent-ink": ink } as CSSProperties}
+            style={{ "--accent": accent } as CSSProperties}
             onClick={() => setPlaying(i)}
           >
             {name}
           </button>
         ))}
       </div>
-      <div className={styles.game} style={{ "--accent": GAMES[playing].accent, "--accent-ink": GAMES[playing].ink } as CSSProperties}>
+      <div className={styles.game} style={{ "--accent": GAMES[playing].accent } as CSSProperties}>
         <Game />
       </div>
     </DemoBox>

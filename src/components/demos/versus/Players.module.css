@@ -2,44 +2,42 @@
     display: flex;
     align-items: center;
     gap: clamp(7px, 1.4cqw, 12px);
-    padding: clamp(3px, 1cqh, 6px) clamp(7px, 1.6cqw, 14px);
-    border: 2px solid var(--player);
-    background: #171717;
+    padding: clamp(3px, 0.9cqh, 6px) clamp(9px, 1.7cqw, 14px) clamp(4px, 1cqh, 7px);
+    border: 0;
+    background: var(--app-panel-2);
+    clip-path: var(--app-wonk);
     color: var(--player);
-    font-size: clamp(10px, 1.6cqw, 13px);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: clamp(12px, 1.8cqw, 14px);
+    font-weight: 800;
     white-space: nowrap;
     transition: background 0.2s ease, color 0.2s ease;
 }
 
 .badge b {
-    font-family: var(--font-app-display);
-    font-size: clamp(15px, 3cqw, 24px);
-    font-weight: 400;
-    min-width: 2.1ch; /* room for two digits from the start */
-    line-height: 1.1;
-    text-align: center;
+    min-width: 1.3em; /* room for two digits from the start */
     color: var(--app-bone);
+    font-family: var(--font-display);
+    font-size: clamp(18px, 3cqw, 25px);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-align: right;
 }
 
 .active,
-.active b {
-    background: var(--player);
-    color: #0d0d0d;
+.active b,
+.won,
+.won b,
+.again {
+    color: var(--app-ink);
 }
 
-.won {
-    border-color: #e8b923;
-    box-shadow: 0 0 0 2px #e8b923;
-}
+.active { background: var(--player); }
+.won { background: var(--app-gold); }
 
 .again {
-    --player: var(--app-bone);
+    background: var(--app-bone);
 }
 
 .again:hover {
-    background: var(--app-bone);
-    color: #171717;
+    background: #fff;
 }

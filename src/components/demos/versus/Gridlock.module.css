@@ -24,7 +24,7 @@
 
 .side:first-child { align-items: flex-end; }
 
-.lattice { stroke: rgba(236, 230, 219, 0.07); }
+.lattice { stroke: rgba(244, 232, 214, 0.13); }
 .dot { fill: var(--app-dim); }
 
 .chain,
@@ -49,7 +49,7 @@
 }
 
 .head {
-    stroke: #0d0d0d;
+    stroke: var(--app-bg);
     stroke-width: 2;
 }
 
@@ -73,7 +73,8 @@
 }
 
 .pop {
-    font-family: var(--font-app-display);
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
     font-size: 26px;
     text-anchor: middle;
     pointer-events: none;
@@ -98,7 +99,7 @@
 }
 
 .target rect {
-    fill: rgba(236, 230, 219, 0.02);
+    fill: rgba(244, 232, 214, 0.02);
     stroke-width: 2.5;
     stroke-dasharray: 5 4;
     animation: pulse 1.2s ease-in-out infinite;
@@ -113,7 +114,7 @@
 }
 
 .target:is(:hover, :focus-visible) rect:not(.press) {
-    fill: rgba(236, 230, 219, 0.2);
+    fill: rgba(244, 232, 214, 0.2);
     animation: none;
 }
 

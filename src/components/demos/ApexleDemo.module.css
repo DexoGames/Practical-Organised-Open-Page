@@ -1,66 +1,158 @@
+.demo.demo {
+    --red: #c9211b;
+    --red-deep: #8c1410;
+    --line: #f0544a; /* the same red, for lines on black */
+    --exact: #4cc07c;
+    --brake: #e0a03c;
+    --black: #15151e;
+    --panel: #23232f;
+    --paper: #ececf0;
+    --dim: #a5a5b5;
+    --display: italic 900 1em/1 "Archivo Expanded", "Arial Black", system-ui, sans-serif;
+    background: #fff;
+    color: #fff;
+    font-family: "Titillium Web", system-ui, sans-serif;
+    font-weight: 600;
+}
+
+/* the harder game is green, as on the site */
+.pro.pro {
+    --red: #1d7350;
+    --red-deep: #14563b;
+    --line: #37ab75;
+}
+
 .page {
-    --app-orange: #ff5a36;
-    --exact: #2fe089;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: clamp(7px, 1.9cqh, 12px);
     height: 100%;
-    max-width: 960px;
-    margin: 0 auto;
-    padding: clamp(12px, 2.6cqw, 24px);
+}
+
+/* --- the poster --- */
+.hero {
+    position: relative;
+    z-index: 1; /* the list of corners opens over it */
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(8px, 2.4cqh, 14px);
+    min-height: 0;
+    padding: clamp(10px, 2.6cqw, 24px);
+    background:
+        repeating-linear-gradient(112deg, transparent 0 22px, rgba(0, 0, 0, 0.045) 22px 44px),
+        linear-gradient(100deg, var(--red) 45%, var(--red-deep));
+}
+
+.top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
 .title {
-    font-family: var(--font-app-display);
-    font-size: clamp(17px, 3.7cqw, 30px);
-    font-weight: 400;
-    line-height: 1;
+    font: var(--display);
+    font-size: clamp(15px, 4.4cqw, 36px);
+    letter-spacing: -0.045em;
     text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.title span {
+    color: var(--black);
+}
+
+.pro .title span {
+    color: inherit;
+}
+
+.levels {
+    display: flex;
+    gap: 3px;
+}
+
+.levels button {
+    padding: clamp(3px, 0.8cqw, 6px) clamp(8px, 1.8cqw, 15px);
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    clip-path: var(--app-wonk);
+    font-size: clamp(12px, 1.8cqw, 15px);
+    font-weight: 700;
+    transition: background 0.15s ease;
+}
+
+.levels button:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.levels [aria-pressed="true"] {
+    background: var(--black);
+}
+
+/* the telemetry, with a white edge sticking out behind it */
+.frame {
+    --out: clamp(6px, 1.2cqw, 10px);
+    position: relative;
+    display: flex;
+    flex: 0 1 max(330px, 58cqh);
+    min-height: 0;
+    padding: 0 var(--out) var(--out) 0;
+}
+
+.frame::before {
+    content: "";
+    position: absolute;
+    inset: var(--out) 0 0 var(--out);
+    border: solid #fff;
+    border-width: 0 4px 4px 0;
+    border-radius: 0 0 26px 0;
 }
 
 .puzzle {
+    position: relative;
     display: flex;
-    flex: 0 1 310px;
-    min-height: 0;
-    border: 2px solid var(--app-line-strong);
-    background: var(--app-panel);
+    flex: 1;
+    min-width: 0;
+    border-radius: 0 0 20px 0;
+    background: var(--black);
 }
 
 .telemetry,
 .map {
     display: flex;
+    flex: 1 1 0;
     flex-direction: column;
+    gap: 4px;
     min-width: 0;
-    padding: clamp(7px, 1.6cqw, 14px);
+    padding: clamp(7px, 1.7cqw, 14px) clamp(9px, 2cqw, 18px);
 }
 
 .telemetry {
-    flex: 1.7 1 0;
+    flex-grow: 1.75;
 }
 
 .map {
-    flex: 1 1 0;
-    border-left: 2px solid var(--app-line-strong);
+    background: linear-gradient(var(--panel), var(--panel)) 0 50% / 3px 84% no-repeat;
 }
 
 .puzzle svg {
     flex: 1;
-    min-height: 0;
     width: 100%;
+    min-height: 0;
 }
 
 .legend,
 .caption {
     display: flex;
-    align-items: center;
     flex: none;
-    gap: clamp(7px, 1.7cqw, 16px);
+    align-items: center;
+    gap: clamp(7px, 1.8cqw, 15px);
     height: 26px;
-    font-size: clamp(8px, 1.3cqw, 10px);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--app-dim);
+    color: var(--dim);
+    font-size: clamp(11px, 1.7cqw, 13px);
+    white-space: nowrap;
 }
 
 .legend span {
@@ -70,68 +162,62 @@
 }
 
 .legend i {
-    width: 12px;
-    height: 4px;
+    width: 11px;
+    height: 11px;
 }
 
-.swSpeed { background: var(--app-orange); }
+.swSpeed { background: var(--line); }
 .swThrottle { background: var(--exact); }
-.swBrake { background: #e23b3b; }
+.swBrake { background: var(--brake); }
 
 .legend b {
     margin-left: auto;
-    padding: 3px 8px;
-    border: 1px solid var(--app-orange);
-    color: var(--app-orange);
-    white-space: nowrap;
+    padding: 2px 10px;
+    background: var(--red);
+    clip-path: var(--app-wonk);
+    color: #fff;
 }
 
-.caption {
-    font-weight: 700;
-    letter-spacing: 0.16em;
+.grid,
+.baseline,
+.apexLine,
+.speed {
+    vector-effect: non-scaling-stroke; /* the chart stretches to fit */
 }
 
-.grid { stroke: var(--app-line); }
-.baseline { stroke: var(--app-line-strong); }
-.apexLine { stroke: var(--app-dim); stroke-dasharray: 3 4; opacity: 0.6; }
+.grid { stroke: rgba(255, 255, 255, 0.13); }
+.baseline { stroke: var(--dim); }
+.apexLine { stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.7; }
 
 .speed {
     fill: none;
-    stroke: var(--app-orange);
-    stroke-width: 3;
+    stroke: var(--line);
+    stroke-width: 3.5;
     stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-    filter: drop-shadow(0 0 4px #ff5a3673);
+    stroke-linecap: round;
 }
 
-.throttle {
-    fill: #2fe0894d;
-    stroke: var(--exact);
-    stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
-}
-
-.brake { fill: #e23b3b52; }
+.throttle { fill: color-mix(in srgb, var(--exact) 55%, var(--panel)); }
+.brake { fill: color-mix(in srgb, var(--brake) 75%, var(--panel)); }
 
 .track {
     fill: none;
-    stroke: var(--app-orange);
-    stroke-width: 5;
+    stroke: var(--line);
+    stroke-width: 9;
     stroke-linejoin: round;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 5px #ff5a3673);
 }
 
 .apex {
-    fill: var(--app-panel);
+    fill: var(--panel);
     stroke: var(--exact);
-    stroke-width: 3.5;
+    stroke-width: 4.5;
 }
 
 .apexLabel {
-    font-size: 15px;
-    letter-spacing: 0.14em;
     fill: var(--exact);
+    font-size: 21px;
+    font-weight: 700;
 }
 
 .wrap {
@@ -140,42 +226,52 @@
 }
 
 .input {
+    display: block;
     width: 100%;
-    padding: 11px 16px;
-    border: 2px solid var(--app-orange);
+    padding: 10px 16px;
+    border: 0;
     outline: none;
-    background: var(--app-panel);
+    background: #fff;
+    clip-path: polygon(0 3px, 100% 0, calc(100% - 3px) 100%, 2px calc(100% - 2px));
+    color: var(--black);
     font-size: 16px;
 }
 
 .input::placeholder {
-    color: var(--app-dim);
+    color: #5d5d6b;
+    opacity: 1;
+}
+
+.input:focus {
+    box-shadow: inset 0 -4px var(--black);
 }
 
 .list {
     position: absolute;
     right: 0;
-    bottom: calc(100% - 2px);
+    bottom: calc(100% + 3px);
     left: 0;
     z-index: 2;
     max-height: 56cqh;
     overflow-y: auto;
-    border: 2px solid var(--app-orange);
-    background: var(--app-panel);
+    background: #fff;
+    color: var(--black);
     list-style: none;
+    box-shadow: 0 6px 24px rgba(12, 6, 3, 0.4);
 }
 
 .list button {
     width: 100%;
-    padding: 9px 14px;
+    padding: 8px 16px;
     border: 0;
-    border-bottom: 1px solid var(--app-line);
     background: none;
+    font-size: 14px;
     text-align: left;
 }
 
 .list button:hover:not(:disabled) {
-    background: #ff5a3629;
+    background: var(--red);
+    color: #fff;
 }
 
 .list button:disabled {
@@ -187,66 +283,100 @@
     flex: none;
     justify-content: space-between;
     gap: 14px;
+    background: var(--black);
+    color: #fff;
     text-align: left;
 }
 
 .answer:focus-visible {
-    outline: 3px solid var(--app-bone);
+    clip-path: none;
+    outline: 3px solid #fff;
 }
 
 .solved {
-    border-color: var(--exact);
     background: var(--exact);
-    color: #06301c;
+    color: #06260f;
 }
 
-.remaining {
-    display: flex;
+/* --- the guesses, on paper --- */
+.guesses {
+    display: grid;
     flex: none;
-    align-items: center;
-    gap: 8px;
-    height: 20px;
-    overflow: hidden;
-    font-size: 10px;
+    gap: clamp(5px, 1.4cqh, 9px);
+    padding: clamp(7px, 1.8cqh, 13px) clamp(10px, 2.6cqw, 24px) clamp(9px, 2.2cqh, 16px);
+    color: var(--black);
+}
+
+.guesses > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.guesses h5,
+.guesses b {
+    font: var(--display);
+    font-size: clamp(12px, 2.1cqw, 17px);
+    letter-spacing: -0.025em;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--app-dim);
+}
+
+.guesses small {
+    color: #5d5d6b;
+    font-size: 0.7em;
+}
+
+/* one block for each guess, filled in as they're used */
+.row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    list-style: none;
+}
+
+.row li {
+    height: clamp(24px, 5.4cqh, 32px);
+    overflow: hidden;
+    padding: 0 9px;
+    background: var(--paper);
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    font-size: clamp(11px, 1.6cqw, 13px);
+    line-height: clamp(24px, 5.4cqh, 32px);
+    text-align: center;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.remaining s {
-    padding: 2px 7px;
-    background: #3a3833;
-    color: #c9c2b4;
-}
-
-.remaining .right {
-    background: var(--exact);
-    color: #06301c;
-    text-decoration: none;
-}
+.row .wrong { background: #40404f; color: #d5d5df; }
+.row .right { background: var(--exact); color: #06260f; }
 
 @container (max-width: 520px) {
-    .telemetry { flex-grow: 1.9; }
     .legend span { gap: 4px; }
-    .legend i { width: 8px; }
-    .legend b { padding: 2px 5px; }
-    .speed { stroke-width: 2; }
-    .track { stroke-width: 9; }
-    .apex { r: 12px; stroke-width: 6; }
+    .legend i { width: 9px; height: 9px; }
+    .legend b { padding: 2px 7px; }
+    .speed { stroke-width: 2.5; }
+    .track { stroke-width: 11; }
     .apexLabel { display: none; }
-    .input { padding: 8px 12px; }
+    .apex { r: 11px; }
+    .input { padding: 8px 13px; }
+    .row li { padding: 0 5px; }
 }
 
-@container (max-width: 380px) {
-    .legend { letter-spacing: 0.02em; }
+@container (max-width: 400px) {
     /* no room for the key, so the words carry the colours */
-    .legend i, .caption { display: none; }
-    .legend span:nth-child(1) { color: var(--app-orange); }
+    .legend i { display: none; }
+    .legend span:nth-child(1) { color: var(--line); }
     .legend span:nth-child(2) { color: var(--exact); }
-    .legend span:nth-child(3) { color: #f06060; }
+    .legend span:nth-child(3) { color: var(--brake); }
 }
 
-@container (max-height: 270px) {
-    .title { display: none; }
+@container (max-width: 330px) {
+    .title { font-size: 12.5px; }
+    .levels button { padding-inline: 6px; }
+    .caption { visibility: hidden; }
+    .legend { gap: 5px; }
+}
+
+@container (max-height: 320px) {
+    .guesses { display: none; }
 }

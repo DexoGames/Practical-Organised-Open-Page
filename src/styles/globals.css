@@ -29,8 +29,6 @@
 
     --font-display: "Darker Grotesque", "Arial Black", system-ui, sans-serif;
     --font-text: "Nunito", system-ui, sans-serif;
-    /* used by the project demos, so they look like the real apps */
-    --font-app-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
     --font-app-mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
 
     --bar: 56px; /* top bar height, also where sections stop when linked to */
@@ -87,10 +85,26 @@ body {
     size-adjust: 109%;
 }
 
+/* Apexle's own fonts, for its demo */
 @font-face {
-    font-family: "Archivo Black";
-    src: url("/fonts/archivo-black-400.woff2") format("woff2");
-    font-weight: 400;
+    font-family: "Archivo Expanded";
+    src: url("/fonts/archivo-expanded-black-italic.woff2") format("woff2");
+    font-weight: 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Titillium Web";
+    src: url("/fonts/titillium-web-600.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Titillium Web";
+    src: url("/fonts/titillium-web-700.woff2") format("woff2");
+    font-weight: 700;
     font-display: swap;
 }
 

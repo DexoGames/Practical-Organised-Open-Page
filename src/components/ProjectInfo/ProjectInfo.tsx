@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { CardModel } from "../../lib/cards";
 import { cx } from "../../lib/cx";
 import { Badge } from "../Badge/Badge";
@@ -24,15 +24,20 @@ export function ProjectInfo({ card, heading, className }: ProjectInfoProps) {
       </p>
       <p className={styles.desc}>{card.description}</p>
       <TagList tags={card.tags} />
-      {card.links.length > 0 && (
-        <div className={styles.links}>
-          {card.links.map((link) => (
-            <Button key={link.label} href={link.href} variant={link.variant}>
-              {link.label}
-            </Button>
-          ))}
-        </div>
-      )}
+      <ProjectLinks card={card} />
+    </div>
+  );
+}
+
+export function ProjectLinks({ card, className, style }: { card: CardModel; className?: string; style?: CSSProperties }) {
+  if (card.links.length === 0) return null;
+  return (
+    <div className={cx(styles.links, className)} style={style} data-links>
+      {card.links.map((link) => (
+        <Button key={link.label} href={link.href} variant={link.variant}>
+          {link.label}
+        </Button>
+      ))}
     </div>
   );
 }

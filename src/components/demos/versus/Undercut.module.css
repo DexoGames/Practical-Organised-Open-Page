@@ -20,19 +20,20 @@
     align-items: center;
     gap: 10px;
     color: var(--player);
-    font-size: clamp(11px, 1.8cqw, 14px);
-    font-weight: 700;
-    text-transform: uppercase;
+    font-size: clamp(13px, 1.9cqw, 15px);
+    font-weight: 800;
 }
 
 .scores i {
     display: block;
-    height: 4px;
-    background: var(--app-line-strong);
+    height: clamp(8px, 1.8cqh, 13px);
+    background: var(--app-panel-2);
+    clip-path: var(--app-wonk);
 }
 
 .scores i i {
     height: 100%;
+    clip-path: none;
     background: var(--player);
     transform-origin: left;
     transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1);
@@ -40,9 +41,8 @@
 
 .scores b {
     color: var(--app-bone);
-    font-family: var(--font-app-display);
-    font-size: clamp(15px, 3cqw, 22px);
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-size: clamp(18px, 3cqw, 25px);
     line-height: 1.1;
     text-align: right;
 }
@@ -62,8 +62,8 @@
     right: 0;
     bottom: 24px;
     left: 0;
-    height: 2px;
-    background: var(--app-line-strong);
+    height: 4px;
+    background: var(--app-panel-2);
 }
 
 .resting {
@@ -74,9 +74,9 @@
     position: absolute;
     bottom: 0;
     translate: -50% 0;
-    color: var(--app-faint);
-    font-size: 12px;
-    font-weight: 700;
+    color: rgba(244, 232, 214, 0.45);
+    font-size: 13px;
+    font-weight: 800;
     transition: color 0.3s ease;
 }
 
@@ -91,13 +91,12 @@
     place-items: center;
     width: var(--token);
     height: var(--token);
-    border: 2px solid var(--player);
+    border: 3px solid var(--player);
     border-radius: 50%;
-    background: #0d0d0d;
+    background: var(--app-panel);
     color: var(--player);
-    font-family: var(--font-app-display);
-    font-size: calc(var(--token) * 0.46);
-    font-weight: 400;
+    font-family: var(--font-display);
+    font-size: calc(var(--token) * 0.54);
     translate: -50% 0;
     animation: drop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
     transition: left 0.5s cubic-bezier(0.2, 1, 0.3, 1), bottom 0.35s cubic-bezier(0.2, 1, 0.3, 1), background 0.3s ease, color 0.3s ease;
@@ -109,13 +108,13 @@
 
 .taker {
     background: var(--player);
-    color: #0d0d0d;
+    color: var(--app-ink);
 }
 
 .crown {
     position: absolute;
     bottom: calc(40px + var(--token));
-    color: #e8b923;
+    color: var(--app-gold);
     font-size: calc(var(--token) * 0.42);
     translate: -50% 0;
     animation: drop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
@@ -126,15 +125,15 @@
     place-items: center;
     height: 34px; /* the same for every message, so the line above stays put */
     color: var(--app-dim);
-    font-size: clamp(11px, 1.7cqw, 14px);
+    font-size: clamp(13px, 1.9cqw, 15px);
     text-align: center;
     text-wrap: balance;
 }
 
 .result {
     color: var(--player);
-    font-family: var(--font-app-display);
-    font-size: clamp(14px, 3cqw, 22px);
+    font-family: var(--font-display);
+    font-size: clamp(18px, 3.2cqw, 25px);
     line-height: 1.2;
 }
 
@@ -142,7 +141,7 @@
 .pad {
     display: grid;
     place-items: center;
-    height: clamp(64px, 14cqh, 84px);
+    height: clamp(64px, 18cqh, 124px);
 }
 
 .numbers {
@@ -156,54 +155,74 @@
     aspect-ratio: 1;
     min-width: 0;
     padding: 0;
-    border: 2px solid var(--app-line-strong);
-    background: none;
-    font-family: var(--font-app-display);
-    font-size: clamp(14px, 2.6cqw, 20px);
+    border: 0;
+    background: var(--app-panel-2);
+    clip-path: var(--app-wonk);
+    font-family: var(--font-display);
+    font-size: clamp(18px, 3cqw, 25px);
 }
+
+.numbers button:nth-child(even) { clip-path: var(--app-wonk-2); }
 
 .numbers button:hover {
-    border-color: var(--accent);
     background: var(--accent);
-    color: var(--accent-ink);
+    color: var(--app-ink);
 }
 
+/* one below last turn's number, the same again, or one above */
 .moves {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 116px));
+    align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     width: 100%;
     height: 100%;
 }
 
 .moves button {
     --pick: var(--app-bone);
-    display: flex;
-    flex: 0 1 120px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(1px, 0.6cqh, 5px);
+    display: grid;
+    grid-column: 2;
+    place-items: center;
+    height: 76%;
     padding: 0;
-    border: 2px solid var(--pick);
-    background: none;
-    color: var(--pick);
-    font-family: var(--font-app-display);
-    font-size: clamp(20px, 5cqh, 32px);
-    line-height: 1;
-    transition: opacity 0.2s ease;
+    border: 0;
+    background: var(--pick);
+    clip-path: var(--app-wonk);
+    color: var(--app-ink);
+    font-family: var(--font-display);
+    font-size: clamp(38px, 11cqh, 72px);
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+    transition: background 0.14s ease, opacity 0.2s ease;
 }
 
-.moves i { font-size: 0.55em; }
-.moves [data-by="-1"] { --pick: #5bb8ff; }
-.moves [data-by="1"] { --pick: #ff8a3a; }
+.moves [data-by="-1"] {
+    --pick: #68aede;
+    grid-column: 1;
+    height: 100%;
+    padding-bottom: 11%;
+    clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
+}
 
-.moves button:hover {
-    background: color-mix(in srgb, var(--pick) 16%, transparent);
+.moves [data-by="1"] {
+    --pick: #f59a4c;
+    grid-column: 3;
+    height: 100%;
+    padding-top: 14%;
+    clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%);
+}
+
+.moves button:not([aria-disabled="true"]):hover {
+    background: color-mix(in srgb, var(--pick) 82%, white);
+}
+
+.moves button:focus-visible {
+    clip-path: none;
 }
 
 .moves [aria-disabled="true"] {
-    background: none;
     opacity: 0.3;
     cursor: default;
 }

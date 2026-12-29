@@ -1,14 +1,30 @@
 .stack {
+    overflow-x: clip; /* a name can be wider than the page while it is big */
     --name: clamp(58px, 9svh, 88px); /* height of a row of names */
     --body: 340px; /* the least room the last sheet's contents need */
     /* Every sheet's bottom edge, so they all come unstuck at the same moment */
     --floor: max(100svh, var(--bar) + var(--rows) * var(--name) + var(--body));
 }
 
-.sheet {
+.sheet,
+.riding {
     --button: var(--project-accent);
     --button-ink: var(--project-accent-ink);
     --stuck: calc(var(--bar) + var(--row) * var(--name));
+}
+
+.riding.riding {
+    display: none;
+}
+
+/* how far open a sheet is: 1 as it arrives, 0 on the pile. Set as it scrolls. */
+@property --open {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+.sheet {
     position: sticky;
     top: var(--stuck);
     display: grid;
@@ -20,16 +36,18 @@
 }
 
 /* The right-hand sheet of a pair has its top left corner cut out, so the
-   left-hand one's name still shows. Its top edge carries on the same slope. */
+   left-hand one's name still shows. Its top edge carries on the same slope. It
+   arrives whole, and the corner opens up as its name moves over. */
 .second {
+    --shut: calc(1 - var(--open, 0));
     --cut: calc(50% + var(--split) * 1vw);
     clip-path: polygon(
-        calc(var(--cut) + var(--name) * var(--top)) calc(var(--name) * (var(--left) + var(--right)) / 2 - 1px),
+        calc((var(--cut) + var(--name) * var(--top)) * var(--shut)) calc(var(--name) * (var(--left) + var(--right)) / 2 - 1px),
         100% calc(var(--name) * var(--right) - 1px),
         100% 100%,
         0 100%,
         0 calc(var(--name) * (1 + var(--underLeft))),
-        calc(var(--cut) + var(--name) * var(--bottom)) calc(var(--name) * (1 + var(--underSplit)))
+        calc((var(--cut) + var(--name) * var(--bottom)) * var(--shut)) calc(var(--name) * (1 + var(--underSplit)))
     );
 }
 
@@ -57,6 +75,10 @@
     padding-left: clamp(12px, 2.4vw, 34px);
 }
 
+.title span {
+    display: inline-block;
+}
+
 .title button:focus-visible {
     outline-offset: -6px;
 }
@@ -82,25 +104,85 @@
         --body: 420px;
     }
 
-    .sheet {
-        grid-template: var(--name) minmax(0, 1fr) auto / minmax(0, 1fr);
-    }
-
     .title {
         font-size: min(1.4rem, 4.7vw);
     }
+}
+
+/* Upright screens stack everything, with the buttons above the words. The next
+   sheet covers this one from the bottom up. Once it gets to the buttons, a
+   copy of them rides up in front of it and stops under the name. */
+@media (max-width: 820px), (orientation: portrait) {
+    .sheet {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sheet::after {
+        content: "";
+        flex: none;
+        height: 44px;
+        order: 3;
+    }
+
+    .title {
+        flex: none;
+        height: var(--name);
+    }
 
     .media {
+        flex: 1;
+        min-height: 0;
         margin: 8px var(--gutter) 0;
     }
 
     .info {
-        padding: 14px var(--gutter) 20px;
+        display: contents;
+    }
+
+    .info > * {
+        flex: none;
+        align-self: flex-start;
+        margin: 9px var(--gutter) 0;
+        order: 2;
+    }
+
+    .info > :global([data-links]) {
+        margin-block: 14px 7px;
+        order: 1;
+    }
+
+    .riding.riding {
+        --under: 0px;
+        position: sticky;
+        top: calc(var(--stuck) + var(--name));
+        display: flex;
+        visibility: hidden;
+        box-sizing: content-box;
+        height: 46px;
+        margin: calc(-46px - 34px) 0 calc(-1 * var(--under));
+        padding: 14px var(--gutter) calc(20px + var(--under));
+        background: var(--project-bg);
+        color: var(--project-ink);
+        clip-path: polygon(0 4px, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .riding.riding[data-riding] {
+        visibility: visible;
+    }
+
+    /* the sheet pushing these has a corner missing, so carry on behind it */
+    .paired.paired {
+        --under: calc(1.4 * var(--name));
     }
 }
 
 /* Too short to pile anything up: just let the sheets follow each other. */
-@media (max-height: 540px), (max-width: 820px) and (max-height: 600px) {
+@media (max-height: 540px), (max-width: 820px) and (max-height: 660px) {
+    .riding.riding {
+        display: none;
+    }
+
     .sheet {
         position: static;
         height: auto;
@@ -119,8 +201,9 @@
     }
 }
 
-@media (max-width: 820px) and (max-height: 600px) {
-    .sheet {
-        grid-template-rows: var(--name) min(86vw, 320px) auto;
+@media (max-width: 820px) and (max-height: 660px) {
+    .media {
+        flex: none;
+        height: min(86vw, 320px);
     }
 }

@@ -95,7 +95,7 @@ export function Undercut() {
         {stage !== "reveal" && taker !== null && <Icon name="crown" className={styles.crown} style={{ left: across(numbers[taker]) }} />}
       </div>
 
-      <p className={cx(styles.status, numbers[YOU] > 0 && styles.result)} style={{ "--player": taker === null ? "#e8b923" : PLAYERS[taker].colour } as CSSProperties} role="status">
+      <p className={cx(styles.status, numbers[YOU] > 0 && styles.result)} style={{ "--player": taker === null ? "#ffc94d" : PLAYERS[taker].colour } as CSSProperties} role="status">
         {status}
       </p>
 
@@ -109,8 +109,7 @@ export function Undercut() {
             {options.map((number) => {
               const by = number - numbers[YOU];
               return (
-                <button key={by} type="button" aria-disabled={stage !== "pick"} data-by={by} onClick={() => pick(number)}>
-                  <Icon name={by < 0 ? "caret-down" : by > 0 ? "caret-up" : "minus"} />
+                <button key={by} type="button" aria-disabled={stage !== "pick"} data-by={by} aria-label={`${number}, ${by < 0 ? "lower" : by > 0 ? "higher" : "the same"}`} onClick={() => pick(number)}>
                   {number}
                 </button>
               );

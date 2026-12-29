@@ -5,8 +5,8 @@ import styles from "./Players.module.css";
 export const YOU = 0;
 export const PAUL = 1;
 export const PLAYERS = [
-  { name: "You", colour: "#ff4f81" },
-  { name: "Paul", colour: "#35d0be" },
+  { name: "You", colour: "#f9558a" },
+  { name: "Paul", colour: "#41ccbb" },
 ];
 
 interface BadgeProps {
