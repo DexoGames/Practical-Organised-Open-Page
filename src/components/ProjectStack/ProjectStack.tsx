@@ -23,6 +23,8 @@ const CUTS = [
   { split: 1.3, top: 0.05, bottom: -0.27, left: 0.08, right: 0.01, underLeft: 0.1, underSplit: 0.14 },
   { split: -4.2, top: 0.12, bottom: -0.2, left: 0.01, right: 0.07, underLeft: 0.12, underSplit: 0.11 },
 ];
+/** From this row on (counting from 0), info starts at the top of the picture. */
+const TALL_PILE = 2;
 const FIRST_CUT: Partial<Record<SectionId, number>> = { projects: 0, games: 3 };
 
 const cutVars = (cut: (typeof CUTS)[number]) =>
@@ -80,7 +82,7 @@ export function ProjectStack({ id, cards }: ProjectStackProps) {
           return (
             <Fragment key={card.id}>
               <article
-                className={cx(styles.sheet, i % 2 === 1 && styles.second)}
+                className={cx(styles.sheet, i % 2 === 1 && styles.second, row >= TALL_PILE && styles.low)}
                 style={colours}
                 onFocus={(event) => uncover(event, i)}
               >

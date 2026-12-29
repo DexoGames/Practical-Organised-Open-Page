@@ -37,15 +37,15 @@ export async function loadLyrikDemo() {
   return { default: () => <LyrikDemo songs={picked} /> };
 }
 
-/** Somewhere to open a song, with room to reveal words on both sides and without giving the title away. */
+/** Somewhere to open a song, with room to reveal words on both sides and without any of the title. */
 function pickStart({ title, words }: Song) {
   const room = MAX_WORDS - SEED_LENGTH;
-  const name = title.toLowerCase();
+  const name = title.toLowerCase().split(" ").filter((word) => word !== "the");
   const starts = words.map((_, i) => i).filter((i) => {
     const seed = words.slice(i, i + SEED_LENGTH);
     return i >= room && i + MAX_WORDS <= words.length
       && new Set(seed).size > 1
-      && !name.includes(seed.join(" ")) && !seed.join(" ").includes(name)
+      && !seed.some((word) => name.includes(word))
       && words.slice(i - room, i + MAX_WORDS).every((word) => word.length <= LONGEST_WORD);
   });
   return starts[Math.floor(Math.random() * starts.length)];

@@ -123,7 +123,7 @@ export const PROJECTS_DATA: Project[] = [
     title: "Lyrik",
     subtext: "Music guessing game",
     description:
-      "Guess a song from three words of its lyrics, or take more for fewer points, in daily, endless or practice mode. I built a catalogue pipeline that fetches and processes lyrics at build time. The game runs in the browser and keeps scores and streaks locally.",
+      "Guess a song from three words of its lyrics, or take more for fewer points, in daily, endless or practice mode. I built a catalogue pipeline that fetches and processes lyrics at build time.",
     image: "/images/projects/lyrik-cover.webp",
     screenshot: {
       alt: "Lyrik practice round with three words of a song on pink blocks and buttons to reveal the words before and after.",

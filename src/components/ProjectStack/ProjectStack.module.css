@@ -18,6 +18,8 @@
 }
 
 .sheet {
+    --rest: 14px;
+    --above: var(--rest); /* space over the picture and the info */
     position: sticky;
     top: var(--stuck);
     display: grid;
@@ -78,13 +80,12 @@
 .media {
     --wx: 6px;
     --wy: 7px;
-    --above: 14px;
     margin: var(--above) 0 clamp(20px, 4.4svh, 40px) var(--gutter);
 }
 
 /* the left-hand sheet hangs down a little over this one, so start below that */
-.second .media {
-    margin-top: calc(var(--above) + var(--name) * var(--underLeft));
+.second {
+    --above: calc(var(--rest) + var(--name) * var(--underLeft));
 }
 
 /* a shorter box, for a demo that would only fill the height with space */
@@ -94,6 +95,15 @@
 
 .info {
     padding: 0 var(--gutter) clamp(20px, 4.4svh, 40px) clamp(24px, 3.2vw, 56px);
+}
+
+/* Under a tall pile the middle of a sheet is close to the bottom of the
+   screen, so its info goes level with the top of the picture instead. */
+@media (min-height: 541px) {
+    .low .info {
+        justify-content: flex-start;
+        padding-top: var(--above);
+    }
 }
 
 @media (max-width: 820px) {
@@ -112,6 +122,7 @@
    copy of them rides up in front of it and stops under the name. */
 @media (max-width: 820px), (orientation: portrait) {
     .sheet {
+        --rest: 8px;
         display: flex;
         flex-direction: column;
     }
@@ -131,7 +142,6 @@
     .media {
         flex: 1;
         min-height: 0;
-        --above: 8px;
         margin: var(--above) var(--gutter) 0;
     }
 
