@@ -1,101 +1,124 @@
 import { useEffect, type RefObject } from "react";
 
 /** How far from the top a name starts to shrink, as a share of the screen's height. */
-const REACH = 0.42;
+const REACH = 0.55;
 /** Space the riding buttons keep under them, as in their CSS. */
 const RIDING_GAP = 20;
 /** A name's size as its sheet arrives, next to its size on the pile. */
-const GROWN = { wide: 1.9, narrow: 2.15 };
+const GROWN = { wide: 1.55, narrow: 1.7 };
+/** Eases in and out, so a name neither starts nor stops shrinking with a jolt. */
+const EASING = "cubic-bezier(0.33, 0, 0.67, 1)";
+
+/** Not in TypeScript's own types yet, nor in every browser. */
+declare const ScrollTimeline: { new (options: { source: Element }): AnimationTimeline } | undefined;
 
 /**
- * Each sheet arrives with a big name across its whole width. On its way to the
- * top the name shrinks, and slides across if it goes on the right, until it is
- * one of the tabs on the pile. It all follows the scroll, so it plays backwards
- * on the way back up. It also says when a sheet's buttons start riding.
+ * Each sheet arrives with a big name, which shrinks on its way to the top until
+ * it is one of the tabs on the pile. It follows the scroll, so it plays
+ * backwards on the way back up. The browser ties the two together itself where
+ * it can, which keeps them in step however fast the page moves.
+ * It also says when a sheet's buttons start riding.
  */
 export function useGrowingNames(stack: RefObject<HTMLElement>) {
   useEffect(() => {
     const sheets = [...stack.current!.querySelectorAll("article")].map((sheet) => {
-      const button = sheet.querySelector<HTMLElement>("h3 button")!;
-      const label = button.firstElementChild as HTMLElement;
-      const [, media, info] = [...sheet.children] as HTMLElement[];
-      // Upright screens lay out the info's own children instead, so move those.
-      const contents = [media, info, ...info.children] as HTMLElement[];
+      const [title, media, info] = [...sheet.children] as HTMLElement[];
       const links = info.querySelector<HTMLElement>("[data-links]");
       return {
-        sheet, button, label, media, info, contents, links,
+        sheet, media, info, links,
+        label: title.querySelector("span")!,
         riding: links && (sheet.nextElementSibling as HTMLElement),
-        start: 0, stuck: 0, linksEnd: Infinity,
-        dock: 0, scale: 1, across: 0, room: 0, size: -1,
+        start: 0, stuck: 0, linksEnd: -Infinity,
       };
     });
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timeline = typeof ScrollTimeline === "undefined"
+      ? null
+      : new ScrollTimeline({ source: document.documentElement });
+    let moves: { animation: Animation; from: number }[] = [];
     let reach = 1;
     let frame = 0;
+    let stopped = false;
+
+    /** Plays from the big size to the small one as the page scrolls on from `from`. */
+    function follow(element: HTMLElement, big: string, small: string, from: number) {
+      const animation = element.animate({ transform: [big, small] }, {
+        easing: EASING,
+        fill: "backwards",
+        ...(timeline
+          ? { timeline, rangeStart: `${from}px`, rangeEnd: `${from + reach}px` }
+          : { duration: 1000 }),
+      } as KeyframeAnimationOptions);
+      if (!timeline) animation.pause();
+      moves.push({ animation, from });
+    }
 
     function measure() {
-      const gutter = sheets[0].button.offsetLeft + sheets[0].label.offsetLeft;
-      const width = stack.current!.clientWidth;
-      const grown = width > 820 ? GROWN.wide : GROWN.narrow;
-      let above = 0;
+      for (const { animation } of moves) animation.cancel();
+      moves = [];
       reach = window.innerHeight * REACH;
-      for (const item of sheets) {
-        const { position, top } = getComputedStyle(item.sheet);
-        const piles = position === "sticky" && !reducedMotion.matches;
-        const upright = getComputedStyle(item.info).display === "contents";
+
+      const box = stack.current!.getBoundingClientRect();
+      const lefts = sheets.map(({ label }) => label.getBoundingClientRect().left - box.left);
+      const gutter = lefts[0];
+      const grown = box.width > 820 ? GROWN.wide : GROWN.narrow;
+      let above = 0;
+      sheets.forEach((item, i) => {
+        const { sheet, label, media, info, links } = item;
+        const { position, top } = getComputedStyle(sheet);
+        const piles = position === "sticky";
+        const upright = getComputedStyle(info).display === "contents";
         item.start = above;
         item.stuck = parseFloat(top);
-        item.linksEnd = item.links && upright && position === "sticky"
-          ? item.links.offsetTop + item.links.offsetHeight + RIDING_GAP
+        item.linksEnd = links && upright && piles
+          ? links.offsetTop + links.offsetHeight + RIDING_GAP
           : -Infinity;
-        item.contents = upright ? [item.media, ...item.info.children] as HTMLElement[] : [item.media, item.info];
-        for (const part of [item.info, ...item.info.children] as HTMLElement[]) part.style.transform = "";
-        const left = item.button.offsetLeft + item.label.offsetLeft;
+        above += sheet.offsetHeight;
+        if (!piles || reducedMotion.matches) return;
+
         // A long name grows less, so it still fits on the line.
-        item.scale = piles ? Math.max(1, Math.min(grown, (width - gutter * 2) / item.label.offsetWidth)) : 1;
-        item.across = gutter - left;
-        item.room = item.label.offsetHeight * (item.scale - 1);
-        item.dock = piles ? above - parseFloat(top) : Infinity;
-        item.button.style.transformOrigin = `${item.label.offsetLeft}px 50%`;
-        item.size = -1;
-        above += item.sheet.offsetHeight;
-      }
+        const scale = Math.max(1, Math.min(grown, (box.width - lefts[i] - gutter) / label.offsetWidth));
+        const room = label.offsetHeight * (scale - 1);
+        const from = box.top + window.scrollY + item.start - item.stuck - reach;
+        follow(label, `translateY(${room / 2}px) scale(${scale})`, "translateY(0px) scale(1)", from);
+        // Upright screens lay out the info's own children instead, so move those.
+        for (const part of upright ? [media, ...info.children] : [media, info]) {
+          follow(part as HTMLElement, `translateY(${room}px)`, "translateY(0px)", from);
+        }
+      });
     }
 
     function draw() {
       frame = 0;
       const { top } = stack.current!.getBoundingClientRect();
-      sheets.forEach((item, i) => {
+      sheets.forEach(({ riding, stuck, linksEnd }, i) => {
         // The next sheet has reached the buttons, so its copy of them takes over.
         const next = sheets[i + 1];
-        if (next) item.riding?.toggleAttribute("data-riding", top + next.start <= item.stuck + item.linksEnd);
-
-        const left = Math.min(1, Math.max(0, (top + item.dock) / reach));
-        const size = item.dock === Infinity ? 0 : left * left * (3 - 2 * left);
-        if (size === item.size) return;
-        item.size = size;
-        const { scale, across, room } = item;
-        item.sheet.style.setProperty("--open", String(size));
-        item.button.style.transform = size
-          ? `translate(${across * size}px, ${(room / 2) * size}px) scale(${1 + (scale - 1) * size})`
-          : "";
-        for (const part of item.contents) part.style.transform = size ? `translateY(${room * size}px)` : "";
+        if (next) riding?.toggleAttribute("data-riding", top + next.start <= stuck + linksEnd);
       });
+      if (timeline) return;
+      for (const { animation, from } of moves) {
+        animation.currentTime = 1000 * Math.min(1, Math.max(0, (window.scrollY - from) / reach));
+      }
     }
 
-    const follow = () => { frame ||= requestAnimationFrame(draw); };
-    const layout = () => { measure(); follow(); };
+    const update = () => { frame ||= requestAnimationFrame(draw); };
+    const layout = () => { measure(); update(); };
 
     layout();
+    // Watches the whole page, as anything above the stack changing height moves it.
     const resize = new ResizeObserver(layout);
+    resize.observe(document.body);
     resize.observe(stack.current!);
-    document.fonts.ready.then(layout);
-    window.addEventListener("scroll", follow, { passive: true });
+    document.fonts.ready.then(() => { if (!stopped) layout(); });
+    window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", layout);
     return () => {
+      stopped = true;
       cancelAnimationFrame(frame);
+      for (const { animation } of moves) animation.cancel();
       resize.disconnect();
-      window.removeEventListener("scroll", follow);
+      window.removeEventListener("scroll", update);
       window.removeEventListener("resize", layout);
     };
   }, [stack]);

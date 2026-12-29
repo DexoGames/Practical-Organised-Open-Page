@@ -17,13 +17,6 @@
     display: none;
 }
 
-/* how far open a sheet is: 1 as it arrives, 0 on the pile. Set as it scrolls. */
-@property --open {
-    syntax: "<number>";
-    inherits: false;
-    initial-value: 0;
-}
-
 .sheet {
     position: sticky;
     top: var(--stuck);
@@ -36,18 +29,16 @@
 }
 
 /* The right-hand sheet of a pair has its top left corner cut out, so the
-   left-hand one's name still shows. Its top edge carries on the same slope. It
-   arrives whole, and the corner opens up as its name moves over. */
+   left-hand one's name still shows. Its top edge carries on the same slope. */
 .second {
-    --shut: calc(1 - var(--open, 0));
     --cut: calc(50% + var(--split) * 1vw);
     clip-path: polygon(
-        calc((var(--cut) + var(--name) * var(--top)) * var(--shut)) calc(var(--name) * (var(--left) + var(--right)) / 2 - 1px),
+        calc(var(--cut) + var(--name) * var(--top)) calc(var(--name) * (var(--left) + var(--right)) / 2 - 1px),
         100% calc(var(--name) * var(--right) - 1px),
         100% 100%,
         0 100%,
         0 calc(var(--name) * (1 + var(--underLeft))),
-        calc((var(--cut) + var(--name) * var(--bottom)) * var(--shut)) calc(var(--name) * (1 + var(--underSplit)))
+        calc(var(--cut) + var(--name) * var(--bottom)) calc(var(--name) * (1 + var(--underSplit)))
     );
 }
 
@@ -77,6 +68,7 @@
 
 .title span {
     display: inline-block;
+    transform-origin: 0 50%; /* it shrinks towards its left edge */
 }
 
 .title button:focus-visible {
@@ -86,7 +78,13 @@
 .media {
     --wx: 6px;
     --wy: 7px;
-    margin: 14px 0 clamp(20px, 4.4svh, 40px) var(--gutter);
+    --above: 14px;
+    margin: var(--above) 0 clamp(20px, 4.4svh, 40px) var(--gutter);
+}
+
+/* the left-hand sheet hangs down a little over this one, so start below that */
+.second .media {
+    margin-top: calc(var(--above) + var(--name) * var(--underLeft));
 }
 
 /* a shorter box, for a demo that would only fill the height with space */
@@ -133,7 +131,8 @@
     .media {
         flex: 1;
         min-height: 0;
-        margin: 8px var(--gutter) 0;
+        --above: 8px;
+        margin: var(--above) var(--gutter) 0;
     }
 
     .info {
@@ -153,7 +152,7 @@
     }
 
     .riding.riding {
-        --under: 0px;
+        --under: calc(0.2 * var(--name)); /* behind the next sheet's sloped edge */
         position: sticky;
         top: calc(var(--stuck) + var(--name));
         display: flex;

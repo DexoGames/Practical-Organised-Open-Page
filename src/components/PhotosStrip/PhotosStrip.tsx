@@ -3,7 +3,7 @@ import { PHOTOS_DATA } from "../../data/photos";
 import { useNear } from "../../hooks/useNear";
 import { cx } from "../../lib/cx";
 import { placeholderOnError } from "../../lib/image";
-import { Button } from "../Button/Button";
+import { Icon } from "../Icon/Icon";
 import { SectionBand, sectionColours } from "../SectionBand/SectionBand";
 import styles from "./PhotosStrip.module.css";
 
@@ -40,10 +40,16 @@ export function PhotosStrip() {
         </div>
       </div>
 
-      <div className={styles.btnWrapper}>
-        <Button href="https://photos.dexo.games/" variant="secondary" external={false}>
-          View all photos
-        </Button>
+      <div className={styles.about}>
+        <p>
+          I do freelance photography as well as hobbyist street photography, including live music and
+          abstract. DM <a href="https://www.instagram.com/dexo.photos/" target="_blank" rel="noopener noreferrer">@dexo.photos</a> on
+          Instagram for bookings.
+        </p>
+        <a className={cx(styles.site, "wonk")} href="https://photos.dexo.games/">
+          photos.dexo.games
+          <Icon name="arrow-right" />
+        </a>
       </div>
     </section>
   );

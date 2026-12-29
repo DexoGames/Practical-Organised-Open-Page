@@ -3,12 +3,14 @@ import { cx } from "../../lib/cx";
 import { DemoBox } from "./DemoBox";
 import styles from "./LyrikDemo.module.css";
 
-// Made-up songs, so no real lyrics are needed here.
+// Beatles songs, from the biggest hits to a deep cut. Real lyrics are under
+// copyright, so the words are clues about each song instead.
 const SONGS = [
-  { title: "Paper Boats", words: "we sailed ten paper boats out to sea tonight", seed: 2 },
-  { title: "Last Bus Home", words: "missed the last bus so we walked home singing", seed: 2 },
-  { title: "Kitchen Radio", words: "slow dancing by the kitchen radio all night long", seed: 2 },
-  { title: "Lighthouse", words: "keep the lamp burning till my ship comes in", seed: 1 },
+  { title: "Here Comes the Sun", words: "winter finally packs up and George feels warm again", seed: 5 },
+  { title: "Eleanor Rigby", words: "sad strings play for a lonely churchgoer nobody visits", seed: 4 },
+  { title: "Norwegian Wood", words: "while a sitar plays John spends the night in her tub", seed: 1 },
+  { title: "Rocky Raccoon", words: "a cowboy loses his girl then loses the shootout too", seed: 1 },
+  { title: "Hey Bulldog", words: "a piano riff barks and two Beatles howl back", seed: 1 },
 ];
 const SEED_LENGTH = 3;
 /** Points for each number of words showing, and what a wrong guess leaves of them. */
