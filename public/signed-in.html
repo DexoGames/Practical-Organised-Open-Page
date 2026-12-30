@@ -18,7 +18,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:700 18px/1.4 "Nunito",s
 main{display:grid;place-content:center;justify-items:center;gap:20px;min-height:100vh;min-height:100dvh;padding:20px;box-sizing:border-box;text-align:center}
 i{width:36px;height:36px;box-sizing:border-box;border:4px solid;border-color:var(--accent) transparent var(--accent) var(--accent);border-radius:50%;animation:turn .8s linear infinite}
 p{margin:0}a{display:none;color:inherit}
-.lost i{display:none}.lost a{display:inline}
+.lost i,.app i{display:none}.lost a{display:inline}
+.app a{display:block;padding:12px 26px;background:var(--ink);color:var(--bg);text-decoration:none}
 @keyframes turn{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){i{animation-duration:3s}}
 </style>
