@@ -59,3 +59,12 @@ cv = replace(cv, '<link rel="canonical" href="https://dexo.games/">', '<link rel
 cv = replace(cv, '<meta property="og:url" content="https://dexo.games/">', '<meta property="og:url" content="https://dexo.games/cv/">');
 mkdirSync(new URL("cv/", dist), { recursive: true });
 writeFileSync(new URL("cv/index.html", dist), render("/cv", cv));
+
+// So does the dashboard, which search engines are asked to leave alone.
+let dashboard = replace(template, "Dexter Smith | Software Engineering Portfolio &amp; Dexo Games", "Dashboard | Dexo Games");
+dashboard = dashboard
+  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, "")
+  .replace(/\s*<link rel="canonical"[^>]*>/, '\n    <meta name="robots" content="noindex">')
+  .replace(/\s*<meta (?:name|property)="(?:og:|twitter:)?(?:type|site_name|url|title|description|image|image:width|image:height|image:alt|card)"[^>]*>/g, "");
+mkdirSync(new URL("dashboard/", dist), { recursive: true });
+writeFileSync(new URL("dashboard/index.html", dist), dashboard);

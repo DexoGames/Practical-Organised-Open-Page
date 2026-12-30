@@ -33,6 +33,32 @@
 
     --bar: 56px; /* top bar height, also where sections stop when linked to */
     --gutter: clamp(18px, 4vw, 72px);
+
+    /* the account panel, from src/account */
+    --dx-bg: var(--black-soft);
+    --dx-ink: var(--bone);
+    --dx-soft: var(--bone-dim);
+    --dx-line: #4a372b;
+    --dx-top: var(--orange);
+    --dx-on-top: var(--orange-ink);
+    --dx-top-clip: polygon(0 0, 100% 0, 100% calc(100% - 4px), 0 100%);
+    --dx-button: var(--cream);
+    --dx-on-button: var(--ink);
+    --dx-button-hover: var(--cream-soft);
+    --dx-edge: transparent;
+    --dx-row: #3d2b21;
+    --dx-row-hover: #4a372b;
+    --dx-field: var(--black);
+    --dx-field-line: transparent;
+    --dx-behind: rgb(20 12 8 / 0.75);
+    --dx-accent: var(--orange);
+    --dx-good: #6cc2a4;
+    --dx-bad: #ff8a78;
+    --dx-radius: 0px;
+    --dx-pic: 0px;
+    --dx-slant: 5px;
+    --dx-font: var(--font-text);
+    --dx-head: 900 1.7rem/1.05 var(--font-display);
 }
 
 * {

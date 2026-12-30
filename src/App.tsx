@@ -1,10 +1,15 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { CvPage } from "./pages/CvPage";
 import { HomePage } from "./pages/HomePage";
 import { PhotosPage } from "./pages/PhotosPage";
 import { Bomb } from "./components/Bomb/Bomb";
 
+// Only Dexter uses it, so nobody else downloads it.
+const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+
 export function App() {
+  if (useLocation().pathname.startsWith("/dashboard")) return <Suspense><DashboardPage /></Suspense>;
   return (
     <>
       {/* Everything except the bomb lives in the wrapper so the bomb can shake

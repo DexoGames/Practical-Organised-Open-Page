@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Privacy | Dexo Games accounts</title>
+<title>Privacy | Dexo Games</title>
 <link rel="icon" type="image/png" href="/images/misc/main-icon.png">
 <style>
 @font-face{font-family:"Darker Grotesque";src:url("/fonts/dexo-900.woff2") format("woff2");font-weight:900;size-adjust:131%}
@@ -13,16 +13,39 @@ main{max-width:680px;margin:0 auto;padding:48px 20px 80px}
 h1,h2{font-family:"Darker Grotesque","Arial Black",sans-serif;font-weight:900;letter-spacing:-.025em;line-height:1.1}
 h1{font-size:2.6rem;margin:28px 0}
 h2{font-size:1.4rem;margin:32px 0 8px;color:#ff6b2c}
-p,ul{margin:0 0 12px}ul{padding-left:1.2em}
+p,ul{margin:0 0 12px;text-wrap:pretty}ul{padding-left:1.2em}
 a{color:#ff6b2c}
+section{margin-top:52px}section h2{font-size:1.9rem;color:inherit;margin:0 0 12px}
+h3{font:900 1.4rem/1.1 "Darker Grotesque","Arial Black",sans-serif;letter-spacing:-.025em;margin:28px 0 8px;color:#ff6b2c}
+button{margin:6px 0 12px;padding:11px 22px;border:0;background:#ff6b2c;color:#2b1003;font:700 1rem/1.3 "Nunito",system-ui,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
 <a href="/">Dexo.Games</a>
-<h1>Account privacy</h1>
-<p>You only need an account to save things across devices. This covers accounts on dexo.games and its subdomains.</p>
-<h2>What is saved</h2>
+<h1>Privacy</h1>
+<p>This covers dexo.games and its subdomains. There are no adverts, and nothing is sold.</p>
+<section>
+<h2>Visits</h2>
+<p>Visits are counted to see which sites and games people use. No cookies are used for this, and the counts don't say who anybody is.</p>
+<h3>What is counted</h3>
+<ul>
+<li>Which site, when, and for how long.</li>
+<li>Whether it was on a phone, tablet or computer, and which country.</li>
+<li>The name of the site you came from, such as google.com, but not the page.</li>
+<li>Which games you start and how they go. On dexo.games, which demos and links you use.</li>
+<li>Whether you were signed in, but not to which account.</li>
+</ul>
+<h3>How people are told apart</h3>
+<p>So that nobody is counted twice in a day, your IP address and browser type are mixed with a random key to make a code. Only the code is saved. The key changes every day and the old one is deleted, so a code can't be turned back into an address or matched with another day's. Counts are deleted after 13 months.</p>
+<h3>Not being counted</h3>
+<p>Browsers that send Global Privacy Control aren't counted. You can also turn it off for this browser, which saves a cookie to remember that. Safari may forget it if you don't visit for a week.</p>
+<button type="button" id="count" hidden></button>
+</section>
+<section>
+<h2>Accounts</h2>
+<p>You only need an account to save things across devices.</p>
+<h3>What is saved</h3>
 <ul>
 <li>From Google or Discord when you sign in: your email address, name, profile picture link and account ID. Never your password.</li>
 <li>The username you choose. In Versus, people you play online can see it.</li>
@@ -31,17 +54,35 @@ a{color:#ff6b2c}
 <li>Versus: which games you finished and whether you won.</li>
 <li>Apexle and Lyrik: your daily results, streaks and records, and how far through today's puzzle you are.</li>
 <li>Dynastey: the realms you have played, with your letters and bets.</li>
+<li>Slate: your studios.</li>
 <li>Learn FML: your lessons, answers, mock marks, plan and anything you write in "Say it back".</li>
+<li>The last day you used your account.</li>
 </ul>
-<h2>What it is used for</h2>
-<p>Signing you in and showing you your own saves. It isn't sold, and there are no adverts.</p>
-<h2>Where it is kept</h2>
-<p>In a database hosted by <a href="https://supabase.com/privacy">Supabase</a>, with private backups kept separately. A cookie keeps you signed in across dexo.games sites, and another remembers which login you used last. Your browser also keeps a copy of your saves.</p>
-<h2>Deleting it</h2>
+<h3>What it is used for</h3>
+<p>Signing you in, showing you your own saves, and counting how many accounts are in use.</p>
+<h3>Cookies</h3>
+<p>One cookie keeps you signed in across dexo.games sites, and another remembers which login you used last. Your browser also keeps a copy of your saves.</p>
+<h3>Deleting it</h3>
 <p>Open your account on any of the sites and choose "Delete account". That removes your login and everything saved with it. Backups clear after about 30 days.</p>
+</section>
+<section>
+<h2>Where it is kept</h2>
+<p>In a database hosted by <a href="https://supabase.com/privacy">Supabase</a>. Accounts also have private backups. The sites are hosted by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>. Both see your IP address when your browser connects to them.</p>
+</section>
+<section>
 <h2>Contact</h2>
 <p>For questions, or for a copy of your data, message <a href="https://www.linkedin.com/in/dextersmith126/">Dexter Smith on LinkedIn</a>.</p>
-<p>Updated 25 December 2026</p>
+<p>Updated 30 December 2026</p>
+</section>
 </main>
+<script>
+(() => {
+  const button = document.getElementById("count"), off = () => /(^|; )dexo-uncounted=1/.test(document.cookie);
+  const live = /(^|\.)dexo\.games$/.test(location.hostname) ? "; domain=.dexo.games; secure" : "";
+  const show = () => { button.textContent = off() ? "Count my visits" : "Don't count my visits"; };
+  button.onclick = () => { document.cookie = `dexo-uncounted=1; path=/; max-age=${off() ? 0 : 34560000}; samesite=lax${live}`; show(); };
+  show(); button.hidden = false;
+})();
+</script>
 </body>
 </html>

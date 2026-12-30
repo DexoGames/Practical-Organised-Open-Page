@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { copyFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { url as accountsUrl } from "./src/account/dexo-account-config.js";
 
 // The original static site shipped a strict CSP via a <meta> tag. We inject the
 // same policy into the production build only (the dev server needs eval/HMR, which
@@ -12,7 +13,8 @@ const CSP =
   "style-src 'self' 'unsafe-inline'; " +
   "font-src 'self'; " +
   "img-src 'self' data: https:; " +
-  "connect-src 'self' https://lyrik.dexo.games/data/songs.json;"; // the Lyrik demo's songs
+  // the Lyrik demo's songs, and the Supabase project behind accounts and visit counts
+  `connect-src 'self' https://lyrik.dexo.games/data/songs.json ${accountsUrl};`;
 
 function injectCspOnBuild(): Plugin {
   return {

@@ -6,9 +6,12 @@
 .inner {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 8px 24px;
     padding: 24px var(--gutter);
+}
+
+.inner small {
+    margin-right: auto;
 }
 
 .inner a {

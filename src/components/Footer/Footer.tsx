@@ -6,6 +6,7 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <small>&copy; {PROFILE_DATA.footerYear} {PROFILE_DATA.name}</small>
+        <a href="/privacy.html">Privacy</a>
         <a href="#top">Back to top</a>
       </div>
       <div className={styles.bigNameWrap} aria-hidden="true">

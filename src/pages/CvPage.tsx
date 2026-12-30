@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { count } from "../account/dexo-count.js";
 import { GAMES_DATA } from "../data/games";
 import { PHOTOS_DATA } from "../data/photos";
 import { PROFILE_DATA } from "../data/profile";
@@ -163,6 +164,7 @@ export function CvPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    count("open", "cv", "page");
     const before = document.title;
     document.title = `${PROFILE_DATA.name} | CV`;
     return () => { document.title = before; };

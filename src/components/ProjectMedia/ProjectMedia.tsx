@@ -36,6 +36,7 @@ export function ProjectMedia({ card, priority = false, className }: ProjectMedia
       className={cx(styles.media, className)}
       style={{ backgroundColor: card.screenshot?.background }}
       data-blast="piece"
+      data-count-demo={card.demo}
     >
       {card.demo && near ? <Demo id={card.demo} fallback={cover} /> : cover}
     </div>
