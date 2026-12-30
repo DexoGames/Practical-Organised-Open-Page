@@ -4,33 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>Dexter Smith | Software Engineering Portfolio</title>
-    <meta name="description" content="Dexter Smith, University of Southampton MEng Software Engineering student building web apps and publishing indie games. Explore projects and engineering experience.">
+    <title>Dexter Smith | Software Engineering Portfolio &amp; Dexo Games</title>
+    <meta name="description" content="Dexter Smith is a Software Engineering student at the University of Southampton who builds web apps and free online games as Dexo Games. Play Apexle, Lyrik, Gridlock and more.">
     <link rel="canonical" href="https://dexo.games/">
     <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Dexo Games">
     <meta property="og:url" content="https://dexo.games/">
-    <meta property="og:title" content="Dexter Smith | Software Engineering Portfolio">
-    <meta property="og:description" content="University of Southampton software engineering student. Web apps, published indie games and engineering experience.">
+    <meta property="og:title" content="Dexter Smith | Software Engineering Portfolio &amp; Dexo Games">
+    <meta property="og:description" content="Dexter Smith is a Software Engineering student at the University of Southampton who builds web apps and free online games as Dexo Games. Play Apexle, Lyrik, Gridlock and more.">
     <meta property="og:image" content="https://dexo.games/images/profile/headshot.jpeg">
+    <meta property="og:image:width" content="903">
+    <meta property="og:image:height" content="643">
+    <meta property="og:image:alt" content="Dexter Smith">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- The build adds the list of games and projects to this (see src/prerender.tsx). -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "url": "https://dexo.games/",
-        "mainEntity": {
-          "@type": "Person",
-          "name": "Dexter Smith",
-          "jobTitle": "Software Engineering Student",
-          "url": "https://dexo.games/",
-          "image": "https://dexo.games/images/profile/headshot.jpeg",
-          "description": "University of Southampton MEng Software Engineering student, web app developer and indie game developer.",
-          "affiliation": {
-            "@type": "CollegeOrUniversity",
-            "name": "University of Southampton"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://dexo.games/#website",
+            "name": "Dexo Games",
+            "alternateName": ["Dexter Smith", "dexo.games"],
+            "url": "https://dexo.games/",
+            "publisher": { "@id": "https://dexo.games/#dexter" }
           },
-          "knowsAbout": ["Software engineering", "C#", "Java", "Python", "TypeScript", "React", "SQL", "Unity", "Algorithms and data structures"],
-          "sameAs": ["https://github.com/DexoGames", "https://www.linkedin.com/in/dextersmith126/"]
-        }
+          {
+            "@type": "ProfilePage",
+            "@id": "https://dexo.games/#profile",
+            "url": "https://dexo.games/",
+            "isPartOf": { "@id": "https://dexo.games/#website" },
+            "mainEntity": {
+              "@type": "Person",
+              "@id": "https://dexo.games/#dexter",
+              "name": "Dexter Smith",
+              "alternateName": ["Dexo", "Dexo Games"],
+              "jobTitle": "Software Engineering Student",
+              "url": "https://dexo.games/",
+              "image": "https://dexo.games/images/profile/headshot.jpeg",
+              "description": "University of Southampton MEng Software Engineering student, web app developer and indie game developer.",
+              "affiliation": {
+                "@type": "CollegeOrUniversity",
+                "name": "University of Southampton"
+              },
+              "knowsAbout": ["Software engineering", "Game development", "C#", "Java", "Python", "TypeScript", "React", "SQL", "Unity", "Algorithms and data structures", "Photography"],
+              "sameAs": ["https://github.com/DexoGames", "https://www.linkedin.com/in/dextersmith126/", "https://dexo-games.itch.io/", "https://linktr.ee/dexogames", "https://www.instagram.com/dexo.photos/", "https://photos.dexo.games/"]
+            }
+          }
+        ]
       }
     </script>
     <link rel="icon" type="image/png" href="/images/misc/main-icon.png">
