@@ -7,7 +7,7 @@ import "./styles/globals.css";
 
 countPortfolio();
 
-// Google and Discord always send people back to the home page. This finishes signing in, then returns to the dashboard.
+// On localhost, Google and Discord send people back to the home page. This finishes signing in, then returns to the dashboard.
 if (/[?&#](code|error)=/.test(location.search + location.hash) && sessionStorage.getItem("dexo:return")) {
   void import("./account/dexo-account.js").then((m) => m.onUser(() => {}));
 }
