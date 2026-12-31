@@ -52,7 +52,8 @@ export function ProjectStack({ id, cards }: ProjectStackProps) {
     const { position, top } = getComputedStyle(sheets[index]);
     const stuckAt = parseFloat(position === "sticky" ? top : getComputedStyle(document.documentElement).scrollPaddingTop);
     window.scrollTo({
-      top: stack.current!.getBoundingClientRect().top + window.scrollY + above - stuckAt,
+      // rounded up, or a part pixel short leaves the sheet not quite parked
+      top: Math.ceil(stack.current!.getBoundingClientRect().top + window.scrollY + above - stuckAt),
       behavior,
     });
   }
@@ -82,7 +83,7 @@ export function ProjectStack({ id, cards }: ProjectStackProps) {
           return (
             <Fragment key={card.id}>
               <article
-                className={cx(styles.sheet, i % 2 === 1 && styles.second, row >= TALL_PILE && styles.low)}
+                className={cx(styles.sheet, row === 0 && styles.first, i % 2 === 1 && styles.second, row >= TALL_PILE && styles.low)}
                 style={colours}
                 onFocus={(event) => uncover(event, i)}
               >

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc -b && vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && node dist-ssr/prerender.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:bar": "swiftc -swift-version 5 scripts/check-bar.swift -o /tmp/check-bar && /tmp/check-bar"
   },
   "dependencies": {
     "react": "^18.3.1",

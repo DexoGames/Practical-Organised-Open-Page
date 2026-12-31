@@ -27,7 +27,23 @@
     height: calc(var(--floor) - var(--stuck));
     background: var(--project-bg);
     color: var(--project-ink);
-    clip-path: polygon(0 calc(var(--name) * var(--left)), 100% calc(var(--name) * var(--right)), 100% 100%, 0 100%);
+    --tuck: 0px;
+    clip-path: polygon(0 calc(var(--name) * var(--left) - var(--tuck)), 100% calc(var(--name) * var(--right) - var(--tuck)), 100% 100%, 0 100%);
+}
+
+/* The first row parks against the top bar, so it carries on a little way behind
+   it. Meeting it edge to edge isn't enough: Safari rounds the scroll when a
+   name is clicked, and the section's colour showed through as a sliver.
+   `npm run check:bar` looks for that. */
+.first {
+    --tuck: 6px;
+}
+
+.first::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--tuck)) 0 calc(100% - 2px); /* overlaps the sheet, or there'd be a seam there instead */
+    background: inherit;
 }
 
 /* The right-hand sheet of a pair has its top left corner cut out, so the
@@ -35,8 +51,8 @@
 .second {
     --cut: calc(50% + var(--split) * 1vw);
     clip-path: polygon(
-        calc(var(--cut) + var(--name) * var(--top)) calc(var(--name) * (var(--left) + var(--right)) / 2 - 1px),
-        100% calc(var(--name) * var(--right) - 1px),
+        calc(var(--cut) + var(--name) * var(--top)) calc(var(--name) * (var(--left) + var(--right)) / 2 - 1px - var(--tuck)),
+        100% calc(var(--name) * var(--right) - 1px - var(--tuck)),
         100% 100%,
         0 100%,
         0 calc(var(--name) * (1 + var(--underLeft))),
@@ -196,6 +212,10 @@
         position: static;
         height: auto;
         min-height: calc(var(--name) + var(--body));
+    }
+
+    .first::before {
+        content: none;
     }
 
     .sheet,
